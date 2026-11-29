@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --brand-primary: #0f294a;
+  --brand-secondary: #1e88e5;
+  --brand-accent: #f97316;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Rich text content styling for News & Articles */
+.article-prose {
+  color: #334155;
+  line-height: 1.8;
+  font-size: 1.0625rem;
+}
+.article-prose h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #0f294a;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+}
+.article-prose h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0f294a;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+.article-prose p {
+  margin-bottom: 1.15rem;
+}
+.article-prose ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+.article-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+.article-prose blockquote {
+  border-left: 4px solid #f97316;
+  padding-left: 1rem;
+  font-style: italic;
+  color: #475569;
+  margin: 1.25rem 0;
+  background: #fff7ed;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+.article-prose img {
+  border-radius: 0.75rem;
+  margin: 1.5rem 0;
+  max-width: 100%;
+  height: auto;
+}
+.article-prose a {
+  color: #1e88e5;
+  text-decoration: underline;
+}
