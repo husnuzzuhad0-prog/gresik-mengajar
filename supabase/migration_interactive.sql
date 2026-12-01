@@ -64,3 +64,6 @@ ALTER TABLE public.website_settings
     {"question": "Apakah relawan harus berlatar belakang pendidikan/guru?", "answer": "Tidak harus. Mahasiswa, pekerja profesional, maupun masyarakat umum dari berbagai bidang dapat berkontribusi sebagai pengajar inspiratif, dokumentator, maupun tim logistik."},
     {"question": "Bagaimana cara sekolah atau perusahaan menjalin kemitraan?", "answer": "Silakan kunjungi halaman Kemitraan dan isi formulir pengajuan kolaborasi, atau hubungi kami langsung melalui WhatsApp resmi."}
   ]'::jsonb;
+
+-- 3. Segarkan schema cache PostgREST agar tabel & kolom baru langsung terbaca
+NOTIFY pgrst, 'reload schema';
