@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { Award, CheckCircle2, HeartHandshake, Sparkles } from "lucide-react";
+import { getWebsiteSettings } from "@/lib/data";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Badge, Card } from "@/components/ui/primitives";
 import { VolunteerForm } from "@/components/forms/VolunteerForm";
+import { FaqAccordion } from "@/components/home/FaqAccordion";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Bergabung Menjadi Relawan",
@@ -10,21 +14,11 @@ export const metadata: Metadata = {
     "Informasi syarat, manfaat, dan formulir pendaftaran relawan pengajar serta pegiat sosial Gresik Mengajar.",
 };
 
-const REQUIREMENTS = [
-  "Memiliki kepedulian terhadap dunia pendidikan dan sosial di Kabupaten Gresik.",
-  "Berusia minimal 17 tahun (mahasiswa, guru, profesional, maupun masyarakat umum).",
-  "Berkomitmen mengikuti pembekalan dan jadwal kegiatan yang disepakati.",
-  "Mampu bekerja sama dalam tim serta bersikap ramah terhadap anak-anak.",
-];
+export default async function RelawanPage() {
+  const { data: settings } = await getWebsiteSettings();
+  const requirements = settings.volunteer_requirements || [];
+  const benefits = settings.volunteer_benefits || [];
 
-const BENEFITS = [
-  "Pengalaman langsung mengajar dan mendampingi siswa di berbagai kecamatan Gresik.",
-  "Jejaring relawan lintas profesi dan komunitas penggerak pendidikan.",
-  "Pelatihan kapasitas diri, public speaking, dan manajemen kegiatan sosial.",
-  "Sertifikat resmi keaktifan relawan dari Gresik Mengajar.",
-];
-
-export default function RelawanPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <Breadcrumbs items={[{ label: "Relawan" }]} />
@@ -35,11 +29,12 @@ export default function RelawanPage() {
           <span>Pendaftaran Relawan</span>
         </Badge>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0F294A]">
-          Jadilah Bagian dari Penggerak Pendidikan Gresik
+          {settings.volunteer_page_title ||
+            "Jadilah Bagian dari Penggerak Pendidikan Gresik"}
         </h1>
         <p className="mt-3 text-lg text-slate-600">
-          Satu langkah kepedulian Anda hari ini dapat menyalakan semangat
-          belajar ratusan anak di Kabupaten Gresik.
+          {settings.volunteer_page_subtitle ||
+            "Satu langkah kepedulian Anda hari ini dapat menyalakan semangat belajar ratusan anak di Kabupaten Gresik."}
         </p>
       </div>
 
@@ -52,7 +47,7 @@ export default function RelawanPage() {
               <span>Persyaratan Bergabung</span>
             </h2>
             <ul className="space-y-3 text-sm text-slate-700">
-              {REQUIREMENTS.map((req, idx) => (
+              {requirements.map((req, idx) => (
                 <li key={idx} className="flex items-start gap-2.5">
                   <CheckCircle2 className="h-4 w-4 text-[#1E88E5] shrink-0 mt-0.5" />
                   <span>{req}</span>
@@ -67,7 +62,7 @@ export default function RelawanPage() {
               <span>Manfaat Menjadi Relawan</span>
             </h2>
             <ul className="space-y-3 text-sm text-sky-100">
-              {BENEFITS.map((ben, idx) => (
+              {benefits.map((ben, idx) => (
                 <li key={idx} className="flex items-start gap-2.5">
                   <CheckCircle2 className="h-4 w-4 text-[#F97316] shrink-0 mt-0.5" />
                   <span>{ben}</span>
@@ -78,7 +73,7 @@ export default function RelawanPage() {
         </div>
 
         {/* Formulir Pendaftaran */}
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-7 space-y-8">
           <Card className="p-6 sm:p-8 shadow-md">
             <h2 className="text-xl font-extrabold text-[#0F294A] mb-1">
               Formulir Pendaftaran Relawan
@@ -89,6 +84,15 @@ export default function RelawanPage() {
             </p>
             <VolunteerForm />
           </Card>
+
+          {settings.faqs && settings.faqs.length > 0 && (
+            <div>
+              <h2 className="text-lg font-extrabold text-[#0F294A] mb-3">
+                Pertanyaan Umum Seputar Relawan
+              </h2>
+              <FaqAccordion faqs={settings.faqs} />
+            </div>
+          )}
         </div>
       </div>
     </div>

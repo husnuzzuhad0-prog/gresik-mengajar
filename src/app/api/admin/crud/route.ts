@@ -14,6 +14,7 @@ const ALLOWED_TABLES = new Set([
   "partnerships",
   "contact_messages",
   "website_settings",
+  "testimonials",
 ]);
 
 function revalidateAllPublic() {
@@ -22,6 +23,7 @@ function revalidateAllPublic() {
   revalidatePath("/program");
   revalidatePath("/berita");
   revalidatePath("/dokumentasi");
+  revalidatePath("/relawan");
   revalidatePath("/kemitraan");
   revalidatePath("/kontak");
 }

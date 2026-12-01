@@ -7,6 +7,7 @@ import type {
   OrgProfile,
   Partnership,
   Program,
+  Testimonial,
   WebsiteSettings,
 } from "@/types/database";
 
@@ -48,6 +49,48 @@ export const DEMO_SETTINGS: WebsiteSettings = {
   seo_description:
     "Website resmi Gresik Mengajar. Pusat informasi program pendidikan, berita kegiatan, dokumentasi, kemitraan, dan pendaftaran relawan di Kabupaten Gresik.",
   google_analytics_id: null,
+  announcement_enabled: true,
+  announcement_text:
+    "[DEMO] Pendaftaran Relawan Gresik Mengajar Batch Baru Telah Dibuka!",
+  announcement_link: "/relawan",
+  collab_title: "Mari Berkolaborasi untuk Pendidikan Gresik",
+  collab_description:
+    "Apakah Anda seorang pemuda yang ingin berbagi ilmu sebagai relawan, atau sekolah, perusahaan, dan lembaga yang ingin menjalin kemitraan? Mari bergerak bersama.",
+  volunteer_page_title: "Jadilah Bagian dari Penggerak Pendidikan Gresik",
+  volunteer_page_subtitle:
+    "Satu langkah kepedulian Anda hari ini dapat menyalakan semangat belajar ratusan anak di Kabupaten Gresik.",
+  volunteer_requirements: [
+    "Memiliki kepedulian terhadap dunia pendidikan dan sosial di Kabupaten Gresik.",
+    "Berusia minimal 17 tahun (mahasiswa, guru, profesional, maupun masyarakat umum).",
+    "Berkomitmen mengikuti pembekalan dan jadwal kegiatan yang disepakati.",
+    "Mampu bekerja sama dalam tim serta bersikap ramah terhadap anak-anak.",
+  ],
+  volunteer_benefits: [
+    "Pengalaman langsung mengajar dan mendampingi siswa di berbagai kecamatan Gresik.",
+    "Jejaring relawan lintas profesi dan komunitas penggerak pendidikan.",
+    "Pelatihan kapasitas diri, public speaking, dan manajemen kegiatan sosial.",
+    "Sertifikat resmi keaktifan relawan dari Gresik Mengajar.",
+  ],
+  partnership_page_title: "Kemitraan & Kolaborasi Strategis",
+  partnership_page_subtitle:
+    "Gresik Mengajar membuka ruang kolaborasi bersama sekolah, pemerintah daerah, dunia usaha (CSR), dan lembaga sosial untuk memperluas dampak pendidikan di Kabupaten Gresik.",
+  faqs: [
+    {
+      question: "Bagaimana cara bergabung menjadi relawan Gresik Mengajar?",
+      answer:
+        "Anda dapat mendaftar langsung melalui halaman Relawan dengan mengisi formulir online. Tim kami akan menghubungi Anda melalui WhatsApp untuk tahap pembekalan.",
+    },
+    {
+      question: "Apakah relawan harus berlatar belakang pendidikan/guru?",
+      answer:
+        "Tidak harus. Mahasiswa, pekerja profesional, maupun masyarakat umum dari berbagai bidang dapat berkontribusi sebagai pengajar inspiratif, dokumentator, maupun tim logistik.",
+    },
+    {
+      question: "Bagaimana cara sekolah atau perusahaan menjalin kemitraan?",
+      answer:
+        "Silakan kunjungi halaman Kemitraan dan isi formulir pengajuan kolaborasi, atau hubungi kami langsung melalui WhatsApp resmi.",
+    },
+  ],
   created_at: new Date().toISOString(),
   updated_at: new Date().toISOString(),
 };
@@ -442,13 +485,20 @@ export const DEMO_PARTNERSHIPS: Partnership[] = [
   },
 ];
 
-export const DEMO_TESTIMONIALS = [
+export const DEMO_TESTIMONIALS: Testimonial[] = [
   {
     id: "demo-testi-1",
     name: "[DEMO] Rina Putri",
     role: "Relawan Pengajar (Data Contoh)",
     quote:
       "[DEMO] Bergabung dengan Gresik Mengajar memberi pengalaman berharga untuk berbagi langsung dengan anak-anak di desa serta bertemu banyak pemuda inspiratif.",
+    photo_url: null,
+    rating: 5,
+    display_order: 1,
+    is_active: true,
+    is_demo: true,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
   },
   {
     id: "demo-testi-2",
@@ -456,5 +506,12 @@ export const DEMO_TESTIMONIALS = [
     role: "Perwakilan Mitra Sekolah (Data Contoh)",
     quote:
       "[DEMO] Kehadiran kakak-kakak relawan membuat siswa jauh lebih antusias belajar dan berani bermimpi besar.",
+    photo_url: null,
+    rating: 5,
+    display_order: 2,
+    is_active: true,
+    is_demo: true,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
   },
 ];

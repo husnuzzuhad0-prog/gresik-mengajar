@@ -258,6 +258,45 @@ CREATE TABLE IF NOT EXISTS public.website_settings (
   seo_title TEXT NOT NULL DEFAULT 'Gresik Mengajar | Komunitas Sosial & Pendidikan Kabupaten Gresik',
   seo_description TEXT NOT NULL DEFAULT 'Website resmi komunitas Gresik Mengajar. Pusat informasi program pendidikan, berita kegiatan, dokumentasi, kemitraan, dan pendaftaran relawan di Gresik.',
   google_analytics_id TEXT,
+  announcement_enabled BOOLEAN NOT NULL DEFAULT false,
+  announcement_text TEXT NOT NULL DEFAULT 'Pendaftaran Relawan Gresik Mengajar Batch Baru Telah Dibuka!',
+  announcement_link TEXT NOT NULL DEFAULT '/relawan',
+  collab_title TEXT NOT NULL DEFAULT 'Mari Berkolaborasi untuk Pendidikan Gresik',
+  collab_description TEXT NOT NULL DEFAULT 'Apakah Anda seorang pemuda yang ingin berbagi ilmu sebagai relawan, atau sekolah, perusahaan, dan lembaga yang ingin menjalin kemitraan? Mari bergerak bersama.',
+  volunteer_page_title TEXT NOT NULL DEFAULT 'Jadilah Bagian dari Penggerak Pendidikan Gresik',
+  volunteer_page_subtitle TEXT NOT NULL DEFAULT 'Satu langkah kepedulian Anda hari ini dapat menyalakan semangat belajar ratusan anak di Kabupaten Gresik.',
+  volunteer_requirements TEXT[] NOT NULL DEFAULT ARRAY[
+    'Memiliki kepedulian terhadap dunia pendidikan dan sosial di Kabupaten Gresik.',
+    'Berusia minimal 17 tahun (mahasiswa, guru, profesional, maupun masyarakat umum).',
+    'Berkomitmen mengikuti pembekalan dan jadwal kegiatan yang disepakati.',
+    'Mampu bekerja sama dalam tim serta bersikap ramah terhadap anak-anak.'
+  ],
+  volunteer_benefits TEXT[] NOT NULL DEFAULT ARRAY[
+    'Pengalaman langsung mengajar dan mendampingi siswa di berbagai kecamatan Gresik.',
+    'Jejaring relawan lintas profesi dan komunitas penggerak pendidikan.',
+    'Pelatihan kapasitas diri, public speaking, dan manajemen kegiatan sosial.',
+    'Sertifikat resmi keaktifan relawan dari Gresik Mengajar.'
+  ],
+  partnership_page_title TEXT NOT NULL DEFAULT 'Kemitraan & Kolaborasi Strategis',
+  partnership_page_subtitle TEXT NOT NULL DEFAULT 'Gresik Mengajar membuka ruang kolaborasi bersama sekolah, pemerintah daerah, dunia usaha (CSR), dan lembaga sosial untuk memperluas dampak pendidikan di Kabupaten Gresik.',
+  faqs JSONB NOT NULL DEFAULT '[]'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ============================================================================
+-- 10B. TESTIMONIALS (Suara Relawan & Mitra)
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.testimonials (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  name TEXT NOT NULL,
+  role TEXT NOT NULL,
+  quote TEXT NOT NULL,
+  photo_url TEXT,
+  rating INT NOT NULL DEFAULT 5 CHECK (rating >= 1 AND rating <= 5),
+  display_order INT NOT NULL DEFAULT 0,
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  is_demo BOOLEAN NOT NULL DEFAULT false,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -287,7 +326,7 @@ BEGIN
     SELECT unnest(ARRAY[
       'admin_users', 'profiles', 'organizational_members', 'programs',
       'news_categories', 'news', 'gallery_albums', 'galleries',
-      'volunteers', 'partnerships', 'contact_messages', 'website_settings'
+      'volunteers', 'partnerships', 'contact_messages', 'website_settings', 'testimonials'
     ])
   LOOP
     EXECUTE format('DROP TRIGGER IF EXISTS trg_updated_at_%I ON public.%I;', tbl, tbl);
@@ -311,6 +350,7 @@ ALTER TABLE public.volunteers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.partnerships ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.contact_messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.website_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.testimonials ENABLE ROW LEVEL SECURITY;
 
 -- ADMIN_USERS: hanya super admin yang boleh membaca/mengelola
 CREATE POLICY "Super admin full access on admin_users"
@@ -413,6 +453,15 @@ CREATE POLICY "Public read website settings"
   ON public.website_settings FOR SELECT USING (true);
 CREATE POLICY "Super admin write website settings"
   ON public.website_settings FOR ALL
+  USING (public.is_super_admin())
+  WITH CHECK (public.is_super_admin());
+
+-- TESTIMONIALS: publik baca yang aktif, super admin kelola semua
+CREATE POLICY "Public read active testimonials"
+  ON public.testimonials FOR SELECT
+  USING (is_active = true OR public.is_super_admin());
+CREATE POLICY "Super admin write testimonials"
+  ON public.testimonials FOR ALL
   USING (public.is_super_admin())
   WITH CHECK (public.is_super_admin());
 

@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Loader2, Save } from "lucide-react";
-import type { WebsiteSettings } from "@/types/database";
+import { Loader2, Plus, Save, Trash2 } from "lucide-react";
+import type { FaqItem, WebsiteSettings } from "@/types/database";
 import { adminCrud } from "@/lib/admin-api";
 import { Button, Card } from "@/components/ui/primitives";
 import { MediaUploadField } from "@/components/admin/MediaUploadField";
@@ -16,8 +16,33 @@ export function SettingsManager({
   const [bannersText, setBannersText] = useState(
     (initialSettings.hero_banners || []).join("\n")
   );
+  const [requirementsText, setRequirementsText] = useState(
+    (initialSettings.volunteer_requirements || []).join("\n")
+  );
+  const [benefitsText, setBenefitsText] = useState(
+    (initialSettings.volunteer_benefits || []).join("\n")
+  );
+  const [faqs, setFaqs] = useState<FaqItem[]>(initialSettings.faqs || []);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+
+  const addFaq = () => {
+    setFaqs((prev) => [...prev, { question: "", answer: "" }]);
+  };
+
+  const updateFaq = (
+    idx: number,
+    field: "question" | "answer",
+    value: string
+  ) => {
+    setFaqs((prev) =>
+      prev.map((item, i) => (i === idx ? { ...item, [field]: value } : item))
+    );
+  };
+
+  const removeFaq = (idx: number) => {
+    setFaqs((prev) => prev.filter((_, i) => i !== idx));
+  };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,6 +81,24 @@ export function SettingsManager({
       seo_title: form.seo_title,
       seo_description: form.seo_description,
       google_analytics_id: form.google_analytics_id || null,
+      announcement_enabled: Boolean(form.announcement_enabled),
+      announcement_text: form.announcement_text || "",
+      announcement_link: form.announcement_link || "/relawan",
+      collab_title: form.collab_title || "",
+      collab_description: form.collab_description || "",
+      volunteer_page_title: form.volunteer_page_title || "",
+      volunteer_page_subtitle: form.volunteer_page_subtitle || "",
+      volunteer_requirements: requirementsText
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean),
+      volunteer_benefits: benefitsText
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean),
+      partnership_page_title: form.partnership_page_title || "",
+      partnership_page_subtitle: form.partnership_page_subtitle || "",
+      faqs: faqs.filter((f) => f.question.trim() !== ""),
     };
 
     const { error } = await adminCrud({
@@ -65,7 +108,7 @@ export function SettingsManager({
       payload,
     });
 
-    setMsg(error ? error : "Pengaturan website berhasil disimpan.");
+    setMsg(error ? error : "Seluruh pengaturan & konten website berhasil disimpan.");
     setSaving(false);
   };
 
@@ -73,11 +116,11 @@ export function SettingsManager({
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold text-[#0F294A]">
-          Pengaturan Website
+          Pengaturan Website & Konten Halaman
         </h1>
         <p className="text-sm text-slate-500">
-          Atur identitas, logo, warna tema, banner beranda, statistik, kontak,
-          media sosial, dan SEO website.
+          Atur identitas, banner pengumuman, teks beranda, halaman relawan,
+          kemitraan, FAQ interaktif, kontak, dan SEO website.
         </p>
       </div>
 
@@ -88,6 +131,45 @@ export function SettingsManager({
       )}
 
       <form onSubmit={handleSave} className="space-y-6">
+        {/* Banner Pengumuman Interaktif */}
+        <Card className="p-6 space-y-4 border-orange-200/80 bg-orange-50/30">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <h2 className="text-base font-bold text-[#0F294A]">
+              Banner Pengumuman Atas (Interaktif)
+            </h2>
+            <label className="flex items-center gap-2 text-xs font-bold text-[#0F294A] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={Boolean(form.announcement_enabled)}
+                onChange={(e) =>
+                  setForm({ ...form, announcement_enabled: e.target.checked })
+                }
+              />
+              <span>Aktifkan Banner Pengumuman</span>
+            </label>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <input
+              type="text"
+              placeholder="Teks pengumuman singkat..."
+              value={form.announcement_text || ""}
+              onChange={(e) =>
+                setForm({ ...form, announcement_text: e.target.value })
+              }
+              className="sm:col-span-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm outline-none"
+            />
+            <input
+              type="text"
+              placeholder="Tautan (misal: /relawan)"
+              value={form.announcement_link || ""}
+              onChange={(e) =>
+                setForm({ ...form, announcement_link: e.target.value })
+              }
+              className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm outline-none"
+            />
+          </div>
+        </Card>
+
         <Card className="p-6 space-y-4">
           <h2 className="text-base font-bold text-[#0F294A]">
             Identitas & Branding
@@ -179,7 +261,7 @@ export function SettingsManager({
 
         <Card className="p-6 space-y-4">
           <h2 className="text-base font-bold text-[#0F294A]">
-            Hero Beranda & Statistik Komunitas
+            Hero Beranda, Statistik & Ajakan Kolaborasi
           </h2>
           <input
             type="text"
@@ -293,6 +375,170 @@ export function SettingsManager({
               mengisi data riil)
             </span>
           </label>
+
+          <div className="pt-2 border-t border-slate-100 space-y-3">
+            <label className="block text-xs font-bold uppercase text-slate-600">
+              Bagian Ajakan Kolaborasi (Beranda)
+            </label>
+            <input
+              type="text"
+              placeholder="Judul Ajakan Kolaborasi"
+              value={form.collab_title || ""}
+              onChange={(e) =>
+                setForm({ ...form, collab_title: e.target.value })
+              }
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none"
+            />
+            <textarea
+              rows={2}
+              placeholder="Deskripsi Ajakan Kolaborasi"
+              value={form.collab_description || ""}
+              onChange={(e) =>
+                setForm({ ...form, collab_description: e.target.value })
+              }
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none"
+            />
+          </div>
+        </Card>
+
+        {/* Konten Halaman Relawan & Kemitraan */}
+        <Card className="p-6 space-y-4">
+          <h2 className="text-base font-bold text-[#0F294A]">
+            Konten Halaman Relawan & Kemitraan
+          </h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                Judul Halaman Relawan
+              </label>
+              <input
+                type="text"
+                value={form.volunteer_page_title || ""}
+                onChange={(e) =>
+                  setForm({ ...form, volunteer_page_title: e.target.value })
+                }
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                Subjudul Halaman Relawan
+              </label>
+              <input
+                type="text"
+                value={form.volunteer_page_subtitle || ""}
+                onChange={(e) =>
+                  setForm({ ...form, volunteer_page_subtitle: e.target.value })
+                }
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                Persyaratan Relawan (Satu poin per baris)
+              </label>
+              <textarea
+                rows={4}
+                value={requirementsText}
+                onChange={(e) => setRequirementsText(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                Manfaat Menjadi Relawan (Satu poin per baris)
+              </label>
+              <textarea
+                rows={4}
+                value={benefitsText}
+                onChange={(e) => setBenefitsText(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 pt-2 border-t border-slate-100">
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                Judul Halaman Kemitraan
+              </label>
+              <input
+                type="text"
+                value={form.partnership_page_title || ""}
+                onChange={(e) =>
+                  setForm({ ...form, partnership_page_title: e.target.value })
+                }
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                Subjudul Halaman Kemitraan
+              </label>
+              <input
+                type="text"
+                value={form.partnership_page_subtitle || ""}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    partnership_page_subtitle: e.target.value,
+                  })
+                }
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
+              />
+            </div>
+          </div>
+        </Card>
+
+        {/* FAQ Interaktif */}
+        <Card className="p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-bold text-[#0F294A]">
+                FAQ / Tanya Jawab Interaktif
+              </h2>
+              <p className="text-xs text-slate-500">
+                Tampil sebagai akordeon interaktif di halaman Beranda & Relawan.
+              </p>
+            </div>
+            <Button type="button" size="sm" variant="outline" onClick={addFaq}>
+              <Plus className="h-3.5 w-3.5" />
+              <span>Tambah FAQ</span>
+            </Button>
+          </div>
+          {faqs.map((faq, idx) => (
+            <div
+              key={idx}
+              className="rounded-xl bg-slate-50 p-4 border border-slate-200 space-y-2"
+            >
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  placeholder="Pertanyaan"
+                  value={faq.question}
+                  onChange={(e) => updateFaq(idx, "question", e.target.value)}
+                  className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => removeFaq(idx)}
+                  className="rounded-lg border border-slate-200 bg-white p-2 text-red-600 hover:bg-red-50 cursor-pointer"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+              <textarea
+                rows={2}
+                placeholder="Jawaban"
+                value={faq.answer}
+                onChange={(e) => updateFaq(idx, "answer", e.target.value)}
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm outline-none"
+              />
+            </div>
+          ))}
         </Card>
 
         <Card className="p-6 space-y-4">
@@ -328,6 +574,16 @@ export function SettingsManager({
               className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
             />
           </div>
+
+          <input
+            type="text"
+            placeholder="URL Embed Google Maps (src iframe)"
+            value={form.google_maps_embed || ""}
+            onChange={(e) =>
+              setForm({ ...form, google_maps_embed: e.target.value })
+            }
+            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-mono"
+          />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <input

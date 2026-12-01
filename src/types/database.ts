@@ -169,6 +169,25 @@ export interface ContactMessage {
   updated_at: string;
 }
 
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface Testimonial {
+  id: string;
+  name: string;
+  role: string;
+  quote: string;
+  photo_url: string | null;
+  rating: number;
+  display_order: number;
+  is_active: boolean;
+  is_demo: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface WebsiteSettings {
   id: string;
   site_name: string;
@@ -199,6 +218,18 @@ export interface WebsiteSettings {
   seo_title: string;
   seo_description: string;
   google_analytics_id: string | null;
+  announcement_enabled?: boolean;
+  announcement_text?: string;
+  announcement_link?: string;
+  collab_title?: string;
+  collab_description?: string;
+  volunteer_page_title?: string;
+  volunteer_page_subtitle?: string;
+  volunteer_requirements?: string[];
+  volunteer_benefits?: string[];
+  partnership_page_title?: string;
+  partnership_page_subtitle?: string;
+  faqs?: FaqItem[];
   created_at: string;
   updated_at: string;
 }

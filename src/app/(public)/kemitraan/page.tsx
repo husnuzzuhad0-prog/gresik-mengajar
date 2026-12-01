@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Building2, Handshake } from "lucide-react";
-import { getActivePartnerships } from "@/lib/data";
+import { getActivePartnerships, getWebsiteSettings } from "@/lib/data";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Badge, Card } from "@/components/ui/primitives";
 import { PartnershipForm } from "@/components/forms/PartnershipForm";
@@ -14,7 +14,10 @@ export const metadata: Metadata = {
 };
 
 export default async function KemitraanPage() {
-  const { data: partners, isDemo } = await getActivePartnerships();
+  const [{ data: partners, isDemo }, { data: settings }] = await Promise.all([
+    getActivePartnerships(),
+    getWebsiteSettings(),
+  ]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -29,12 +32,11 @@ export default async function KemitraanPage() {
           {isDemo && <Badge variant="demo">DATA DEMO</Badge>}
         </div>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0F294A]">
-          Kemitraan & Kolaborasi Strategis
+          {settings.partnership_page_title || "Kemitraan & Kolaborasi Strategis"}
         </h1>
         <p className="mt-3 text-lg text-slate-600">
-          Gresik Mengajar membuka ruang kolaborasi bersama sekolah, pemerintah
-          daerah, dunia usaha (CSR), dan lembaga sosial untuk memperluas dampak
-          pendidikan di Kabupaten Gresik.
+          {settings.partnership_page_subtitle ||
+            "Gresik Mengajar membuka ruang kolaborasi bersama sekolah, pemerintah daerah, dunia usaha (CSR), dan lembaga sosial untuk memperluas dampak pendidikan di Kabupaten Gresik."}
         </p>
       </div>
 

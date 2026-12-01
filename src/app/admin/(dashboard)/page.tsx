@@ -169,6 +169,17 @@ export default async function AdminDashboardPage() {
             </div>
           </Link>
           <Link
+            href="/admin/testimoni"
+            className="rounded-xl border border-slate-200 p-4 hover:bg-sky-50 hover:border-[#1E88E5] transition"
+          >
+            <div className="font-bold text-sm text-[#0F294A]">
+              + Kelola Testimoni
+            </div>
+            <div className="text-xs text-slate-500 mt-1">
+              Suara relawan & mitra beranda
+            </div>
+          </Link>
+          <Link
             href="/admin/pengaturan"
             className="rounded-xl border border-slate-200 p-4 hover:bg-sky-50 hover:border-[#1E88E5] transition"
           >

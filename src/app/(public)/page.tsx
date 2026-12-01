@@ -10,17 +10,18 @@ import {
   Users,
   GraduationCap,
   Award,
-  Quote,
   AlertCircle,
 } from "lucide-react";
 import {
+  getActiveTestimonials,
   getGalleryData,
   getPublishedNews,
   getPrograms,
   getWebsiteSettings,
 } from "@/lib/data";
-import { DEMO_TESTIMONIALS } from "@/lib/demo-data";
 import { HeroSlider } from "@/components/home/HeroSlider";
+import { TestimonialSlider } from "@/components/home/TestimonialSlider";
+import { FaqAccordion } from "@/components/home/FaqAccordion";
 import { Badge, Card } from "@/components/ui/primitives";
 import { formatDateIndo } from "@/lib/utils";
 
@@ -32,11 +33,13 @@ export default async function HomePage() {
     { data: programs, isDemo: programsDemo },
     { data: newsList, isDemo: newsDemo },
     { items: galleryItems, isDemo: galleryDemo },
+    { data: testimonials, isDemo: testimonialsDemo },
   ] = await Promise.all([
     getWebsiteSettings(),
     getPrograms(true),
     getPublishedNews({ limit: 3 }),
     getGalleryData(),
+    getActiveTestimonials(),
   ]);
 
   const stats = [
@@ -346,50 +349,50 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 6. TESTIMONI (DITANDAI DEMO) */}
+      {/* 6. TESTIMONI INTERAKTIF (SUARA RELAWAN & MITRA) */}
       <section className="bg-[#0F294A] text-white py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
             <div>
-              <Badge variant="demo" className="mb-2">
-                TESTIMONI DEMO
-              </Badge>
+              <div className="flex items-center gap-2 mb-2">
+                <Badge variant="orange">Suara Relawan & Mitra</Badge>
+                {testimonialsDemo && <Badge variant="demo">DATA DEMO</Badge>}
+              </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold">
-                Suara Relawan & Mitra
+                Cerita & Testimoni Penggerak
               </h2>
             </div>
           </div>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {DEMO_TESTIMONIALS.map((t) => (
-              <div
-                key={t.id}
-                className="rounded-2xl bg-white/10 border border-white/15 p-6 sm:p-8 backdrop-blur-xs"
-              >
-                <Quote className="h-8 w-8 text-[#F97316] mb-4" />
-                <p className="text-slate-100 leading-relaxed italic">
-                  &ldquo;{t.quote}&rdquo;
-                </p>
-                <div className="mt-5 pt-4 border-t border-white/10">
-                  <div className="font-bold text-white">{t.name}</div>
-                  <div className="text-xs text-sky-300">{t.role}</div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <TestimonialSlider testimonials={testimonials} />
         </div>
       </section>
 
-      {/* 7. AJAKAN KOLABORASI */}
+      {/* 7. FAQ INTERAKTIF */}
+      {settings.faqs && settings.faqs.length > 0 && (
+        <section className="mx-auto max-w-4xl px-4 pt-16 sm:px-6 lg:px-8">
+          <div className="text-center mb-8">
+            <Badge variant="blue" className="mb-2">
+              Tanya Jawab
+            </Badge>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F294A]">
+              Pertanyaan yang Sering Diajukan
+            </h2>
+          </div>
+          <FaqAccordion faqs={settings.faqs} />
+        </section>
+      )}
+
+      {/* 8. AJAKAN KOLABORASI */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="rounded-3xl bg-gradient-to-r from-[#1E88E5] to-[#0F294A] p-8 sm:p-12 text-white shadow-xl flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="max-w-2xl space-y-3 text-center lg:text-left">
             <h2 className="text-2xl sm:text-3xl font-extrabold">
-              Mari Berkolaborasi untuk Pendidikan Gresik
+              {settings.collab_title ||
+                "Mari Berkolaborasi untuk Pendidikan Gresik"}
             </h2>
             <p className="text-sky-100 leading-relaxed">
-              Apakah Anda seorang pemuda yang ingin berbagi ilmu sebagai relawan,
-              atau sekolah, perusahaan, dan lembaga yang ingin menjalin kemitraan?
-              Mari bergerak bersama.
+              {settings.collab_description ||
+                "Apakah Anda seorang pemuda yang ingin berbagi ilmu sebagai relawan, atau sekolah, perusahaan, dan lembaga yang ingin menjalin kemitraan? Mari bergerak bersama."}
             </p>
           </div>
           <div className="flex flex-wrap justify-center gap-3 shrink-0">

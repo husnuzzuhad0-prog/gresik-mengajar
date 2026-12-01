@@ -20,6 +20,7 @@ export async function GET() {
     "partnerships",
     "contact_messages",
     "website_settings",
+    "testimonials",
   ];
 
   const backup: Record<string, unknown> = {

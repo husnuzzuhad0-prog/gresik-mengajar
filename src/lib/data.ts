@@ -10,6 +10,7 @@ import {
   DEMO_PROFILE,
   DEMO_PROGRAMS,
   DEMO_SETTINGS,
+  DEMO_TESTIMONIALS,
 } from "./demo-data";
 import type {
   GalleryAlbum,
@@ -20,6 +21,7 @@ import type {
   OrgProfile,
   Partnership,
   Program,
+  Testimonial,
   WebsiteSettings,
 } from "@/types/database";
 
@@ -41,9 +43,38 @@ export async function getWebsiteSettings(): Promise<{
     if (error || !data) {
       return { data: DEMO_SETTINGS, isDemo: true };
     }
-    return { data: data as WebsiteSettings, isDemo: Boolean(data.is_demo_stats) };
+    return {
+      data: { ...DEMO_SETTINGS, ...(data as Partial<WebsiteSettings>) },
+      isDemo: Boolean(data.is_demo_stats),
+    };
   } catch {
     return { data: DEMO_SETTINGS, isDemo: true };
+  }
+}
+
+export async function getActiveTestimonials(): Promise<{
+  data: Testimonial[];
+  isDemo: boolean;
+}> {
+  if (!isSupabaseConfigured()) {
+    return { data: DEMO_TESTIMONIALS, isDemo: true };
+  }
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("testimonials")
+      .select("*")
+      .eq("is_active", true)
+      .order("display_order", { ascending: true })
+      .order("created_at", { ascending: false });
+
+    if (error || !data || data.length === 0) {
+      return { data: DEMO_TESTIMONIALS, isDemo: true };
+    }
+    const list = data as Testimonial[];
+    return { data: list, isDemo: list.every((t) => t.is_demo) };
+  } catch {
+    return { data: DEMO_TESTIMONIALS, isDemo: true };
   }
 }
 
