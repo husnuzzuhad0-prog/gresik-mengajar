@@ -1,3 +1,5 @@
+import type { StaffRole } from "@/types/database";
+
 export const ALLOWED_ADMIN_EMAIL = (
   process.env.ADMIN_PRIMARY_EMAIL || "husnuzzuhad0@gmail.com"
 )
@@ -19,4 +21,57 @@ export function isSupabaseConfigured(): boolean {
 export function isAllowedAdminEmail(email?: string | null): boolean {
   if (!email) return false;
   return email.trim().toLowerCase() === ALLOWED_ADMIN_EMAIL;
+}
+
+export const ROLE_ALLOWED_ROUTES: Record<StaffRole, string[]> = {
+  super_admin: [
+    "/admin",
+    "/admin/berita",
+    "/admin/program",
+    "/admin/dokumentasi",
+    "/admin/testimoni",
+    "/admin/profil",
+    "/admin/relawan",
+    "/admin/kemitraan",
+    "/admin/pesan",
+    "/admin/pengaturan",
+    "/admin/users",
+  ],
+  kontributor: ["/admin", "/admin/berita", "/admin/dokumentasi"],
+  pengurus: ["/admin", "/admin/program", "/admin/kemitraan"],
+};
+
+export const ROLE_ALLOWED_TABLES: Record<StaffRole, string[]> = {
+  super_admin: [
+    "admin_users",
+    "profiles",
+    "organizational_members",
+    "programs",
+    "news",
+    "news_categories",
+    "gallery_albums",
+    "galleries",
+    "volunteers",
+    "partnerships",
+    "contact_messages",
+    "website_settings",
+    "testimonials",
+  ],
+  kontributor: ["news", "news_categories", "gallery_albums", "galleries"],
+  pengurus: ["programs", "partnerships"],
+};
+
+export function canRoleAccessRoute(role: StaffRole, pathname: string): boolean {
+  if (role === "super_admin") return true;
+  const allowed = ROLE_ALLOWED_ROUTES[role] || [];
+  return allowed.some((route) =>
+    route === "/admin"
+      ? pathname === "/admin"
+      : pathname === route || pathname.startsWith(`${route}/`)
+  );
+}
+
+export function canRoleAccessTable(role: StaffRole, table: string): boolean {
+  if (role === "super_admin") return true;
+  return (ROLE_ALLOWED_TABLES[role] || []).includes(table);
 }

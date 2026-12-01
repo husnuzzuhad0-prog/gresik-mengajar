@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { createClient, getAuthenticatedAdmin } from "@/lib/supabase/server";
+import { createClient, getAuthenticatedStaff } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
-  const auth = await getAuthenticatedAdmin();
-  if (!auth.isAdmin) {
+  const auth = await getAuthenticatedStaff();
+  if (!auth.isStaff) {
     return NextResponse.json({ error: "Akses ditolak." }, { status: 403 });
   }
 

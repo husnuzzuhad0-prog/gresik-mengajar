@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { isAllowedAdminEmail, isSupabaseConfigured } from "./config";
+import type { StaffRole } from "@/types/database";
 
 export async function createClient() {
   const cookieStore = await cookies();
@@ -25,11 +26,13 @@ export async function createClient() {
   });
 }
 
-export async function getAuthenticatedAdmin() {
+export async function getAuthenticatedStaff() {
   if (!isSupabaseConfigured()) {
     return {
       configured: false as const,
       user: null,
+      role: null as StaffRole | null,
+      isStaff: false,
       isAdmin: false,
       error: "Supabase belum dikonfigurasi.",
     };
@@ -42,51 +45,69 @@ export async function getAuthenticatedAdmin() {
       error,
     } = await supabase.auth.getUser();
 
-    if (error || !user) {
+    if (error || !user || !user.email) {
       return {
         configured: true as const,
         user: null,
+        role: null as StaffRole | null,
+        isStaff: false,
         isAdmin: false,
         error: "Belum login.",
       };
     }
 
-    if (!isAllowedAdminEmail(user.email)) {
+    if (isAllowedAdminEmail(user.email)) {
       return {
         configured: true as const,
         user,
-        isAdmin: false,
-        error: "Email tidak memiliki hak akses administrator.",
+        role: "super_admin" as StaffRole,
+        isStaff: true,
+        isAdmin: true,
+        error: null,
       };
     }
 
-    const { data: adminRecord } = await supabase
+    const { data: staffRecord } = await supabase
       .from("admin_users")
-      .select("id, email, is_active, role")
-      .ilike("email", user.email!)
+      .select("id, email, role, is_active")
+      .ilike("email", user.email)
+      .eq("is_active", true)
       .maybeSingle();
 
-    if (adminRecord && !adminRecord.is_active) {
+    if (
+      staffRecord &&
+      (staffRecord.role === "kontributor" || staffRecord.role === "pengurus")
+    ) {
       return {
         configured: true as const,
         user,
+        role: staffRecord.role as StaffRole,
+        isStaff: true,
         isAdmin: false,
-        error: "Akun administrator dinonaktifkan.",
+        error: null,
       };
     }
 
     return {
       configured: true as const,
       user,
-      isAdmin: true,
-      error: null,
+      role: null as StaffRole | null,
+      isStaff: false,
+      isAdmin: false,
+      error: "Email tidak terdaftar sebagai pengelola atau dinonaktifkan.",
     };
   } catch {
     return {
       configured: true as const,
       user: null,
+      role: null as StaffRole | null,
+      isStaff: false,
       isAdmin: false,
-      error: "Gagal memverifikasi sesi administrator.",
+      error: "Gagal memverifikasi sesi pengguna.",
     };
   }
+}
+
+export async function getAuthenticatedAdmin() {
+  return getAuthenticatedStaff();
 }

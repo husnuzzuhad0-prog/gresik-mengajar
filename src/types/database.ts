@@ -1,8 +1,10 @@
+export type StaffRole = "super_admin" | "kontributor" | "pengurus";
+
 export interface AdminUser {
   id: string;
   email: string;
   full_name: string;
-  role: "super_admin";
+  role: StaffRole;
   is_active: boolean;
   last_login_at: string | null;
   created_at: string;

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getAuthenticatedAdmin } from "@/lib/supabase/server";
+import { getAuthenticatedStaff } from "@/lib/supabase/server";
 import { AdminShell } from "@/components/admin/AdminShell";
 
 export const dynamic = "force-dynamic";
@@ -9,18 +9,21 @@ export default async function AdminDashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const auth = await getAuthenticatedAdmin();
+  const auth = await getAuthenticatedStaff();
 
   if (!auth.configured || !auth.user) {
     redirect("/admin/login");
   }
 
-  if (!auth.isAdmin) {
+  if (!auth.isStaff || !auth.role) {
     redirect("/admin/access-denied");
   }
 
   return (
-    <AdminShell userEmail={auth.user.email || "husnuzzuhad0@gmail.com"}>
+    <AdminShell
+      userEmail={auth.user.email || ""}
+      role={auth.role}
+    >
       {children}
     </AdminShell>
   );

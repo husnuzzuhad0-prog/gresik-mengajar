@@ -15,9 +15,27 @@ export async function GET(request: Request) {
     const supabase = await createClient();
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
 
-    if (!error && data.user) {
-      if (!isAllowedAdminEmail(data.user.email)) {
-        // Tolak akses email selain husnuzzuhad0@gmail.com dan logout sesi
+    if (!error && data.user && data.user.email) {
+      const email = data.user.email;
+      let isAuthorized = isAllowedAdminEmail(email);
+
+      if (!isAuthorized) {
+        const { data: staff } = await supabase
+          .from("admin_users")
+          .select("id, role, is_active")
+          .ilike("email", email)
+          .eq("is_active", true)
+          .maybeSingle();
+
+        if (
+          staff &&
+          (staff.role === "kontributor" || staff.role === "pengurus")
+        ) {
+          isAuthorized = true;
+        }
+      }
+
+      if (!isAuthorized) {
         await supabase.auth.signOut();
         return NextResponse.redirect(`${origin}/admin/access-denied`);
       }
@@ -26,7 +44,7 @@ export async function GET(request: Request) {
       await supabase
         .from("admin_users")
         .update({ last_login_at: new Date().toISOString() })
-        .ilike("email", data.user.email!);
+        .ilike("email", email);
 
       const safeNext = next.startsWith("/") ? next : "/admin";
       return NextResponse.redirect(`${origin}${safeNext}`);

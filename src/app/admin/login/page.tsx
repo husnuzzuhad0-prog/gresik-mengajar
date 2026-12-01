@@ -125,7 +125,13 @@ export default function AdminLoginPage() {
           <span>{loading ? "Menghubungkan ke Google..." : "Masuk dengan Google"}</span>
         </button>
 
-        <div className="mt-6 text-center">
+        <div className="mt-6 flex flex-col items-center gap-2.5 text-center">
+          <Link
+            href="/admin/staff-login"
+            className="text-xs font-bold text-[#1E88E5] hover:underline"
+          >
+            Login sebagai Kontributor atau Pengurus &rarr;
+          </Link>
           <Link
             href="/"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#0F294A]"

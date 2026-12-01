@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { createClient, getAuthenticatedAdmin } from "@/lib/supabase/server";
+import { createClient, getAuthenticatedStaff } from "@/lib/supabase/server";
+import { canRoleAccessTable, isAllowedAdminEmail } from "@/lib/supabase/config";
 
 const ALLOWED_TABLES = new Set([
+  "admin_users",
   "profiles",
   "organizational_members",
   "programs",
@@ -29,8 +31,8 @@ function revalidateAllPublic() {
 }
 
 export async function POST(request: Request) {
-  const auth = await getAuthenticatedAdmin();
-  if (!auth.isAdmin) {
+  const auth = await getAuthenticatedStaff();
+  if (!auth.isStaff || !auth.role) {
     return NextResponse.json({ error: "Akses ditolak." }, { status: 403 });
   }
 
@@ -42,6 +44,37 @@ export async function POST(request: Request) {
         { error: "Tabel tidak diizinkan." },
         { status: 400 }
       );
+    }
+
+    if (!canRoleAccessTable(auth.role, table)) {
+      return NextResponse.json(
+        {
+          error: `Role '${auth.role}' tidak memiliki izin mengelola tabel '${table}'.`,
+        },
+        { status: 403 }
+      );
+    }
+
+    // Proteksi ekstra: Super Admin utama tidak boleh dihapus atau diturunkan rolenya
+    if (table === "admin_users" && payload && typeof payload === "object") {
+      const targetEmail = (payload as { email?: string }).email;
+      if (targetEmail && isAllowedAdminEmail(targetEmail)) {
+        return NextResponse.json(
+          { error: "Akun Super Admin utama tidak dapat dimodifikasi." },
+          { status: 400 }
+        );
+      }
+      const requestedRole = (payload as { role?: string }).role;
+      if (
+        requestedRole &&
+        requestedRole !== "kontributor" &&
+        requestedRole !== "pengurus"
+      ) {
+        return NextResponse.json(
+          { error: "Role hanya boleh kontributor atau pengurus." },
+          { status: 400 }
+        );
+      }
     }
 
     const supabase = await createClient();

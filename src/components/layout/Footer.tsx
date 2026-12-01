@@ -154,11 +154,20 @@ export function Footer({ settings }: { settings: WebsiteSettings }) {
               </li>
               <li>
                 <Link
+                  href="/admin/staff-login"
+                  className="inline-flex items-center gap-1.5 text-sky-300 hover:text-white transition-colors"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  <span>Login Kontributor / Pengurus</span>
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/admin"
                   className="inline-flex items-center gap-1.5 text-sky-300 hover:text-white transition-colors"
                 >
                   <ShieldCheck className="h-3.5 w-3.5" />
-                  <span>Portal Administrator</span>
+                  <span>Portal Super Admin</span>
                 </Link>
               </li>
             </ul>

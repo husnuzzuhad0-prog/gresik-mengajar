@@ -1,6 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { isAllowedAdminEmail, isSupabaseConfigured } from "@/lib/supabase/config";
+import {
+  canRoleAccessRoute,
+  isAllowedAdminEmail,
+  isSupabaseConfigured,
+} from "@/lib/supabase/config";
+import type { StaffRole } from "@/types/database";
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -10,13 +15,13 @@ export async function proxy(request: NextRequest) {
     },
   });
 
+  const isAuthPage =
+    pathname === "/admin/login" ||
+    pathname === "/admin/staff-login" ||
+    pathname === "/admin/access-denied";
+
   if (!isSupabaseConfigured()) {
-    // Izinkan akses halaman login & access-denied agar bisa menampilkan panduan setup
-    if (
-      pathname.startsWith("/admin") &&
-      pathname !== "/admin/login" &&
-      pathname !== "/admin/access-denied"
-    ) {
+    if (pathname.startsWith("/admin") && !isAuthPage) {
       return NextResponse.redirect(new URL("/admin/login", request.url));
     }
     return response;
@@ -49,9 +54,28 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
+  let userRole: StaffRole | null = null;
+  if (user?.email) {
+    if (isAllowedAdminEmail(user.email)) {
+      userRole = "super_admin";
+    } else {
+      const { data: staffRecord } = await supabase
+        .from("admin_users")
+        .select("role, is_active")
+        .ilike("email", user.email)
+        .eq("is_active", true)
+        .maybeSingle();
+
+      if (
+        staffRecord &&
+        (staffRecord.role === "kontributor" || staffRecord.role === "pengurus")
+      ) {
+        userRole = staffRecord.role as StaffRole;
+      }
+    }
+  }
+
   const isAdminRoute = pathname.startsWith("/admin");
-  const isAuthPage =
-    pathname === "/admin/login" || pathname === "/admin/access-denied";
 
   if (isAdminRoute && !isAuthPage) {
     if (!user) {
@@ -60,17 +84,27 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(loginUrl);
     }
 
-    if (!isAllowedAdminEmail(user.email)) {
-      return NextResponse.redirect(new URL("/admin/access-denied", request.url));
+    if (!userRole) {
+      return NextResponse.redirect(
+        new URL("/admin/access-denied", request.url)
+      );
+    }
+
+    if (!canRoleAccessRoute(userRole, pathname)) {
+      return NextResponse.redirect(new URL("/admin", request.url));
     }
   }
 
-  // Jika sudah login sebagai admin yang sah dan membuka /admin/login, arahkan ke /admin
-  if (pathname === "/admin/login" && user) {
-    if (isAllowedAdminEmail(user.email)) {
+  if (
+    (pathname === "/admin/login" || pathname === "/admin/staff-login") &&
+    user
+  ) {
+    if (userRole) {
       return NextResponse.redirect(new URL("/admin", request.url));
     } else {
-      return NextResponse.redirect(new URL("/admin/access-denied", request.url));
+      return NextResponse.redirect(
+        new URL("/admin/access-denied", request.url)
+      );
     }
   }
 

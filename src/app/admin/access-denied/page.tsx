@@ -25,12 +25,12 @@ export default function AccessDeniedPage() {
           Akses Ditolak
         </h1>
         <p className="mt-3 text-sm text-slate-600 leading-relaxed">
-          Akun Google yang Anda gunakan tidak memiliki hak akses administrator
-          Gresik Mengajar. Hanya email utama{" "}
+          Akun Google yang Anda gunakan belum terdaftar atau tidak memiliki hak
+          akses di sistem Gresik Mengajar. Silakan hubungi Super Admin (
           <span className="font-bold text-[#0F294A]">
             husnuzzuhad0@gmail.com
-          </span>{" "}
-          yang diizinkan masuk ke sistem manajemen konten.
+          </span>
+          ) untuk mendaftarkan email Anda sebagai Kontributor atau Pengurus.
         </p>
 
         <div className="mt-7 flex flex-col gap-3">

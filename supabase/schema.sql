@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS public.admin_users (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   email TEXT UNIQUE NOT NULL,
   full_name TEXT NOT NULL DEFAULT 'Administrator Utama',
-  role TEXT NOT NULL DEFAULT 'super_admin' CHECK (role IN ('super_admin')),
+  role TEXT NOT NULL DEFAULT 'super_admin' CHECK (role IN ('super_admin', 'kontributor', 'pengurus')),
   is_active BOOLEAN NOT NULL DEFAULT true,
   last_login_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
