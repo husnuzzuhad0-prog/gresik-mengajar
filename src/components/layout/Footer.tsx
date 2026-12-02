@@ -154,6 +154,14 @@ export function Footer({ settings }: { settings: WebsiteSettings }) {
               </li>
               <li>
                 <Link
+                  href="/download-apk"
+                  className="hover:text-[#F97316] transition-colors"
+                >
+                  Download APK Ponsel
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/admin/staff-login"
                   className="inline-flex items-center gap-1.5 text-sky-300 hover:text-white transition-colors"
                 >

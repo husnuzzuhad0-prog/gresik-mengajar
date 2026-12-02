@@ -18,6 +18,7 @@ import {
   Newspaper,
   Settings,
   Share2,
+  ShieldCheck,
   UserCog,
   Users,
   X,
@@ -96,6 +97,12 @@ const ADMIN_NAV: Array<{
     label: "Kelola Pengguna & Role",
     href: "/admin/users",
     icon: UserCog,
+    roles: ["super_admin"],
+  },
+  {
+    label: "Kontrol Ekosistem",
+    href: "/admin/ekosistem",
+    icon: ShieldCheck,
     roles: ["super_admin"],
   },
   {

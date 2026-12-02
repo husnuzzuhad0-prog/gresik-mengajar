@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/dokumentasi",
     "/relawan",
     "/direktori-relawan",
+    "/download-apk",
     "/kemitraan",
     "/kontak",
   ].map((route) => ({

@@ -24,6 +24,7 @@ const NAV_ITEMS = [
   { label: "Relawan", href: "/relawan" },
   { label: "Direktori Relawan", href: "/direktori-relawan" },
   { label: "Kemitraan", href: "/kemitraan" },
+  { label: "Download APK", href: "/download-apk" },
   { label: "Kontak Kami", href: "/kontak" },
 ];
 

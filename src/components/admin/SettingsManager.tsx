@@ -99,6 +99,22 @@ export function SettingsManager({
       partnership_page_title: form.partnership_page_title || "",
       partnership_page_subtitle: form.partnership_page_subtitle || "",
       faqs: faqs.filter((f) => f.question.trim() !== ""),
+      cta_primary_text: form.cta_primary_text || "Kenali Kami",
+      cta_secondary_text: form.cta_secondary_text || "Lihat Program",
+      cta_volunteer_text:
+        form.cta_volunteer_text || "Bergabung Menjadi Relawan",
+      show_stats_section: form.show_stats_section ?? true,
+      show_programs_section: form.show_programs_section ?? true,
+      show_news_section: form.show_news_section ?? true,
+      show_gallery_section: form.show_gallery_section ?? true,
+      show_testimonials_section: form.show_testimonials_section ?? true,
+      show_faq_section: form.show_faq_section ?? true,
+      show_collab_section: form.show_collab_section ?? true,
+      apk_enabled: form.apk_enabled ?? true,
+      apk_download_url: form.apk_download_url || "",
+      apk_version: form.apk_version || "1.0.0",
+      apk_size: form.apk_size || "12 MB",
+      apk_release_notes: form.apk_release_notes || "",
     };
 
     const { error } = await adminCrud({
@@ -650,6 +666,131 @@ export function SettingsManager({
               setForm({ ...form, footer_description: e.target.value })
             }
             className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
+          />
+        </Card>
+
+        {/* Kontrol Tampilan Beranda & Tombol CTA */}
+        <Card className="p-6 space-y-4">
+          <h2 className="text-base font-bold text-[#0F294A]">
+            Kontrol Tombol CTA &amp; Visibilitas Bagian Beranda
+          </h2>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1">
+                Tombol CTA 1 (Profil)
+              </label>
+              <input
+                type="text"
+                value={form.cta_primary_text || "Kenali Kami"}
+                onChange={(e) =>
+                  setForm({ ...form, cta_primary_text: e.target.value })
+                }
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1">
+                Tombol CTA 2 (Program)
+              </label>
+              <input
+                type="text"
+                value={form.cta_secondary_text || "Lihat Program"}
+                onChange={(e) =>
+                  setForm({ ...form, cta_secondary_text: e.target.value })
+                }
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1">
+                Tombol CTA 3 (Relawan)
+              </label>
+              <input
+                type="text"
+                value={form.cta_volunteer_text || "Bergabung Menjadi Relawan"}
+                onChange={(e) =>
+                  setForm({ ...form, cta_volunteer_text: e.target.value })
+                }
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 text-xs font-semibold text-slate-700">
+            {[
+              { key: "show_stats_section", label: "Tampilkan Statistik" },
+              { key: "show_programs_section", label: "Tampilkan Program" },
+              { key: "show_news_section", label: "Tampilkan Berita" },
+              { key: "show_gallery_section", label: "Tampilkan Dokumentasi" },
+              {
+                key: "show_testimonials_section",
+                label: "Tampilkan Testimoni",
+              },
+              { key: "show_faq_section", label: "Tampilkan FAQ" },
+              { key: "show_collab_section", label: "Tampilkan Ajakan Kolaborasi" },
+            ].map((item) => (
+              <label key={item.key} className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={
+                    (form[item.key as keyof WebsiteSettings] as boolean) ?? true
+                  }
+                  onChange={(e) =>
+                    setForm({ ...form, [item.key]: e.target.checked })
+                  }
+                />
+                <span>{item.label}</span>
+              </label>
+            ))}
+          </div>
+        </Card>
+
+        {/* Pengaturan Aplikasi Mobile / Download APK */}
+        <Card className="p-6 space-y-4 border-sky-200 bg-sky-50/30">
+          <h2 className="text-base font-bold text-[#0F294A]">
+            Pengaturan Aplikasi Mobile &amp; Download APK (/download-apk)
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1">
+                Versi Aplikasi
+              </label>
+              <input
+                type="text"
+                value={form.apk_version || "1.0.0"}
+                onChange={(e) =>
+                  setForm({ ...form, apk_version: e.target.value })
+                }
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1">
+                Ukuran File
+              </label>
+              <input
+                type="text"
+                value={form.apk_size || "12 MB"}
+                onChange={(e) => setForm({ ...form, apk_size: e.target.value })}
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+          <MediaUploadField
+            label="File APK (.apk) — Upload atau tempel URL Google Drive / GitHub Releases"
+            value={form.apk_download_url || ""}
+            onChange={(url) => setForm({ ...form, apk_download_url: url })}
+            folder="apk"
+            accept=".apk,application/vnd.android.package-archive"
+          />
+          <textarea
+            rows={2}
+            placeholder="Catatan rilis aplikasi..."
+            value={form.apk_release_notes || ""}
+            onChange={(e) =>
+              setForm({ ...form, apk_release_notes: e.target.value })
+            }
+            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm"
           />
         </Card>
 

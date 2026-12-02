@@ -101,21 +101,23 @@ export default async function HomePage() {
                   href="/profil"
                   className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#0F294A] shadow-md hover:bg-sky-50 transition-all"
                 >
-                  <span>Kenali Kami</span>
+                  <span>{settings.cta_primary_text || "Kenali Kami"}</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/program"
                   className="inline-flex items-center gap-2 rounded-xl bg-[#1E88E5] border border-white/25 px-5 py-3 text-sm font-bold text-white shadow-md hover:bg-[#1976D2] transition-all"
                 >
-                  <span>Lihat Program</span>
+                  <span>{settings.cta_secondary_text || "Lihat Program"}</span>
                 </Link>
                 <Link
                   href="/relawan"
                   className="inline-flex items-center gap-2 rounded-xl bg-[#F97316] px-5 py-3 text-sm font-bold text-white shadow-md hover:bg-[#ea660a] transition-all"
                 >
                   <HeartHandshake className="h-4 w-4" />
-                  <span>Bergabung Menjadi Relawan</span>
+                  <span>
+                    {settings.cta_volunteer_text || "Bergabung Menjadi Relawan"}
+                  </span>
                 </Link>
               </div>
             </div>
@@ -128,6 +130,7 @@ export default async function HomePage() {
       </section>
 
       {/* 2. STATISTIK KOMUNITAS */}
+      {(settings.show_stats_section ?? true) && (
       <section className="relative -mt-8 z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xl">
           {(settingsDemo || settings.is_demo_stats) && (
@@ -162,8 +165,10 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* 3. PROGRAM UNGGULAN */}
+      {(settings.show_programs_section ?? true) && (
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
@@ -240,8 +245,10 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+      )}
 
       {/* 4. BERITA TERBARU */}
+      {(settings.show_news_section ?? true) && (
       <section className="bg-slate-50/80 border-y border-slate-100 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
@@ -305,8 +312,10 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* 5. DOKUMENTASI KEGIATAN */}
+      {(settings.show_gallery_section ?? true) && (
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
@@ -348,8 +357,10 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+      )}
 
       {/* 6. TESTIMONI INTERAKTIF (SUARA RELAWAN & MITRA) */}
+      {(settings.show_testimonials_section ?? true) && (
       <section className="bg-[#0F294A] text-white py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
@@ -366,9 +377,10 @@ export default async function HomePage() {
           <TestimonialSlider testimonials={testimonials} />
         </div>
       </section>
+      )}
 
       {/* 7. FAQ INTERAKTIF */}
-      {settings.faqs && settings.faqs.length > 0 && (
+      {(settings.show_faq_section ?? true) && settings.faqs && settings.faqs.length > 0 && (
         <section className="mx-auto max-w-4xl px-4 pt-16 sm:px-6 lg:px-8">
           <div className="text-center mb-8">
             <Badge variant="blue" className="mb-2">
@@ -383,6 +395,7 @@ export default async function HomePage() {
       )}
 
       {/* 8. AJAKAN KOLABORASI */}
+      {(settings.show_collab_section ?? true) && (
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="rounded-3xl bg-gradient-to-r from-[#1E88E5] to-[#0F294A] p-8 sm:p-12 text-white shadow-xl flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="max-w-2xl space-y-3 text-center lg:text-left">
@@ -411,6 +424,7 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 }

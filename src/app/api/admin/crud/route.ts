@@ -19,6 +19,9 @@ const ALLOWED_TABLES = new Set([
   "testimonials",
   "social_accounts",
   "social_posts",
+  "divisions",
+  "announcements",
+  "chat_groups",
 ]);
 
 function revalidateAllPublic() {

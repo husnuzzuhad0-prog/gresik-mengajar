@@ -37,6 +37,7 @@ export const ROLE_ALLOWED_ROUTES: Record<StaffRole, string[]> = {
     "/admin/pengaturan",
     "/admin/users",
     "/admin/smms",
+    "/admin/ekosistem",
   ],
   kontributor: ["/admin", "/admin/berita", "/admin/dokumentasi", "/admin/smms"],
   pengurus: ["/admin", "/admin/relawan", "/admin/program", "/admin/kemitraan", "/admin/smms"],

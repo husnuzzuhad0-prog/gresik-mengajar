@@ -278,6 +278,21 @@ export interface WebsiteSettings {
   partnership_page_title?: string;
   partnership_page_subtitle?: string;
   faqs?: FaqItem[];
+  cta_primary_text?: string;
+  cta_secondary_text?: string;
+  cta_volunteer_text?: string;
+  show_stats_section?: boolean;
+  show_programs_section?: boolean;
+  show_news_section?: boolean;
+  show_gallery_section?: boolean;
+  show_testimonials_section?: boolean;
+  show_faq_section?: boolean;
+  show_collab_section?: boolean;
+  apk_enabled?: boolean;
+  apk_download_url?: string | null;
+  apk_version?: string;
+  apk_size?: string;
+  apk_release_notes?: string;
   created_at: string;
   updated_at: string;
 }
