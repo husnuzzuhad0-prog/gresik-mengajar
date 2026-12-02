@@ -2,17 +2,24 @@
 
 import React, { useState } from "react";
 import { ClipboardList, MessageSquare, Plus, Send } from "lucide-react";
-import type { Division, DomsRole, WorkPlan } from "@/types/database";
+import type {
+  Division,
+  DomsRole,
+  WorkPlan,
+  WorkPlanConfirmation,
+} from "@/types/database";
 import { Badge, Button, Card } from "@/components/ui/primitives";
 
 export function WorkPlanClient({
   initialPlans,
   divisions,
   activeRole,
+  myConfirmations = {},
 }: {
   initialPlans: WorkPlan[];
   divisions: Division[];
   activeRole: DomsRole;
+  myConfirmations?: Record<string, WorkPlanConfirmation>;
 }) {
   const canCreate =
     activeRole === "pengurus" ||
@@ -21,6 +28,14 @@ export function WorkPlanClient({
   const isPengurus = activeRole === "pengurus" || activeRole === "super_admin";
 
   const [plans, setPlans] = useState<WorkPlan[]>(initialPlans);
+  const [confirmations, setConfirmations] =
+    useState<Record<string, WorkPlanConfirmation>>(myConfirmations);
+  const [rsvpState, setRsvpState] = useState<
+    Record<
+      string,
+      { can_participate: boolean; commitment_statement: boolean; notes: string }
+    >
+  >({});
   const [showAdd, setShowAdd] = useState(false);
   const [commentText, setCommentText] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState<string | null>(null);
@@ -98,6 +113,31 @@ export function WorkPlanClient({
     if (res.ok) {
       setCommentText((prev) => ({ ...prev, [workPlanId]: "" }));
       setMsg("Masukan Anda telah dikirim pada rencana kerja.");
+    }
+  };
+
+  const handleConfirmWorkPlan = async (workPlanId: string) => {
+    const state = rsvpState[workPlanId] || {
+      can_participate: true,
+      commitment_statement: false,
+      notes: "",
+    };
+    const res = await fetch("/api/portal/actions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "confirm_work_plan",
+        payload: { work_plan_id: workPlanId, ...state },
+      }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      setMsg(json.error || "Gagal menyimpan konfirmasi.");
+      return;
+    }
+    if (json.data) {
+      setConfirmations((prev) => ({ ...prev, [workPlanId]: json.data }));
+      setMsg("Konfirmasi & pernyataan komitmen Anda berhasil disimpan.");
     }
   };
 
@@ -311,6 +351,124 @@ export function WorkPlanClient({
                   />
                 </div>
               </div>
+
+              {/* Pilihan Keikutsertaan & Pernyataan Komitmen Relawan */}
+              {(() => {
+                const existing = confirmations[plan.id];
+                const state = rsvpState[plan.id] || {
+                  can_participate: existing ? existing.can_participate : true,
+                  commitment_statement: existing
+                    ? existing.commitment_statement
+                    : false,
+                  notes: existing ? existing.notes : "",
+                };
+                return (
+                  <div className="rounded-2xl bg-sky-50/70 border border-sky-200 p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-extrabold uppercase text-[#0F294A]">
+                        Konfirmasi Kesiapan &amp; Komitmen Relawan
+                      </span>
+                      {existing && (
+                        <Badge
+                          variant={
+                            existing.confirmed_by_pengurus ? "green" : "orange"
+                          }
+                        >
+                          {existing.confirmed_by_pengurus
+                            ? "Terkonfirmasi oleh Pengurus"
+                            : "Menunggu Konfirmasi Pengurus"}
+                        </Badge>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setRsvpState((prev) => ({
+                            ...prev,
+                            [plan.id]: { ...state, can_participate: true },
+                          }))
+                        }
+                        className={`rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer transition ${
+                          state.can_participate
+                            ? "bg-emerald-600 text-white"
+                            : "bg-white border border-slate-200 text-slate-700"
+                        }`}
+                      >
+                        ✓ Bisa Mengikuti
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setRsvpState((prev) => ({
+                            ...prev,
+                            [plan.id]: {
+                              ...state,
+                              can_participate: false,
+                              commitment_statement: false,
+                            },
+                          }))
+                        }
+                        className={`rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer transition ${
+                          !state.can_participate
+                            ? "bg-slate-700 text-white"
+                            : "bg-white border border-slate-200 text-slate-700"
+                        }`}
+                      >
+                        ✕ Tidak Bisa Mengikuti
+                      </button>
+                    </div>
+
+                    {state.can_participate && (
+                      <label className="flex items-start gap-2 text-xs text-[#0F294A] font-medium cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={state.commitment_statement}
+                          onChange={(e) =>
+                            setRsvpState((prev) => ({
+                              ...prev,
+                              [plan.id]: {
+                                ...state,
+                                commitment_statement: e.target.checked,
+                              },
+                            }))
+                          }
+                          className="mt-0.5"
+                        />
+                        <span>
+                          <strong>Pernyataan Siap &amp; Komitmen:</strong> Saya
+                          menyatakan siap, bersedia hadir, dan berkomitmen penuh
+                          melaksanakan rencana kerja ini sesuai arahan pengurus.
+                        </span>
+                      </label>
+                    )}
+
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="text"
+                        placeholder="Catatan tambahan (opsional)..."
+                        value={state.notes}
+                        onChange={(e) =>
+                          setRsvpState((prev) => ({
+                            ...prev,
+                            [plan.id]: { ...state, notes: e.target.value },
+                          }))
+                        }
+                        className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none"
+                      />
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="primary"
+                        onClick={() => handleConfirmWorkPlan(plan.id)}
+                      >
+                        Konfirmasi
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {plan.allow_comments && (
                 <div className="flex gap-2 pt-2 border-t border-slate-100">

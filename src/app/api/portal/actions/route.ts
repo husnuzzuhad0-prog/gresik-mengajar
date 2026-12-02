@@ -132,6 +132,54 @@ export async function POST(request: Request) {
       return NextResponse.json({ data });
     }
 
+    if (action === "confirm_work_plan") {
+      const { work_plan_id, can_participate, commitment_statement, notes = "" } =
+        payload;
+      if (can_participate && !commitment_statement) {
+        return NextResponse.json(
+          {
+            error:
+              "Anda wajib mencentang pernyataan siap dan komitmen jika memilih bisa mengikuti.",
+          },
+          { status: 400 }
+        );
+      }
+      const { data, error } = await admin
+        .from("work_plan_confirmations")
+        .upsert(
+          {
+            work_plan_id,
+            user_id: userId,
+            can_participate: Boolean(can_participate),
+            commitment_statement: Boolean(commitment_statement),
+            notes: String(notes || ""),
+          },
+          { onConflict: "work_plan_id,user_id" }
+        )
+        .select()
+        .single();
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+      return NextResponse.json({ data });
+    }
+
+    if (action === "pengurus_confirm_volunteer") {
+      if (!isPengurus) {
+        return NextResponse.json({ error: "Khusus Pengurus." }, { status: 403 });
+      }
+      const { confirmation_id, confirmed_by_pengurus } = payload;
+      const { data, error } = await admin
+        .from("work_plan_confirmations")
+        .update({
+          confirmed_by_pengurus: Boolean(confirmed_by_pengurus),
+          confirmed_at: confirmed_by_pengurus ? new Date().toISOString() : null,
+        })
+        .eq("id", confirmation_id)
+        .select()
+        .single();
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+      return NextResponse.json({ data });
+    }
+
     if (action === "create_announcement") {
       if (!isPengurus) {
         return NextResponse.json({ error: "Khusus Pengurus." }, { status: 403 });

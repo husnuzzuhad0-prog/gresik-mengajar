@@ -12,17 +12,46 @@ import {
   X,
   XCircle,
 } from "lucide-react";
-import type { Division, VolunteerProfile } from "@/types/database";
+import type {
+  ActivitySchedule,
+  Certificate,
+  ContributionHistory,
+  Division,
+  Program,
+  VolunteerProfile,
+  WorkPlan,
+} from "@/types/database";
 import { formatDateIndo } from "@/lib/utils";
 import { Badge, Button, Card } from "@/components/ui/primitives";
+import {
+  CertificateTab,
+  ScheduleTab,
+  WorkPlanTab,
+  type WorkPlanConfirmationRow,
+} from "@/components/admin/VolunteerHubExtensions";
 
 export function VolunteerManager({
   initialVolunteers,
   divisions,
+  programs = [],
+  initialSchedules = [],
+  initialWorkPlans = [],
+  initialConfirmations = [],
+  initialContributions = [],
+  initialCertificates = [],
 }: {
   initialVolunteers: VolunteerProfile[];
   divisions: Division[];
+  programs?: Program[];
+  initialSchedules?: ActivitySchedule[];
+  initialWorkPlans?: WorkPlan[];
+  initialConfirmations?: WorkPlanConfirmationRow[];
+  initialContributions?: ContributionHistory[];
+  initialCertificates?: Certificate[];
 }) {
+  const [activeHubTab, setActiveHubTab] = useState<
+    "verifikasi" | "jadwal" | "rencana" | "sertifikat"
+  >("verifikasi");
   const [volunteers, setVolunteers] =
     useState<VolunteerProfile[]>(initialVolunteers);
   const [filter, setFilter] = useState<string>("all");
@@ -188,6 +217,59 @@ export function VolunteerManager({
       </div>
 
       {/* Ringkasan Status */}
+      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+        {[
+          { id: "verifikasi", label: "1. Verifikasi & Data Relawan" },
+          { id: "jadwal", label: "2. Jadwal Kegiatan Detail" },
+          { id: "rencana", label: "3. Rencana Kerja & Komitmen" },
+          { id: "sertifikat", label: "4. Partisipasi & Sertifikat Digital" },
+        ].map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() =>
+              setActiveHubTab(
+                t.id as "verifikasi" | "jadwal" | "rencana" | "sertifikat"
+              )
+            }
+            className={`rounded-xl px-4 py-2 text-xs font-bold cursor-pointer transition ${
+              activeHubTab === t.id
+                ? "bg-[#0F294A] text-white shadow-xs"
+                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {activeHubTab === "jadwal" && (
+        <ScheduleTab
+          initialSchedules={initialSchedules}
+          programs={programs}
+        />
+      )}
+
+      {activeHubTab === "rencana" && (
+        <WorkPlanTab
+          initialPlans={initialWorkPlans}
+          divisions={divisions}
+          initialConfirmations={initialConfirmations}
+        />
+      )}
+
+      {activeHubTab === "sertifikat" && (
+        <CertificateTab
+          confirmedVolunteers={volunteers.filter(
+            (v) => v.membership_status === "active"
+          )}
+          initialContributions={initialContributions}
+          initialCertificates={initialCertificates}
+        />
+      )}
+
+      {activeHubTab === "verifikasi" && (
+        <>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <Card className="p-4">
           <div className="text-xs font-bold uppercase text-slate-400">
@@ -575,6 +657,8 @@ export function VolunteerManager({
             </div>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );

@@ -382,9 +382,24 @@ export interface ActivitySchedule {
   start_time: string;
   end_time: string;
   location: string;
+  meeting_point?: string;
+  equipment_notes?: string;
+  volunteer_quota?: number;
   pic_name: string;
   assigned_user_ids: string[];
   status: "upcoming" | "ongoing" | "completed" | "cancelled";
+  created_at: string;
+}
+
+export interface WorkPlanConfirmation {
+  id: string;
+  work_plan_id: string;
+  user_id: string;
+  can_participate: boolean;
+  commitment_statement: boolean;
+  notes: string;
+  confirmed_by_pengurus: boolean;
+  confirmed_at: string | null;
   created_at: string;
 }
 

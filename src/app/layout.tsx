@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { getWebsiteSettings } from "@/lib/data";
+import { FloatingChatPopup } from "@/components/chat/FloatingChatPopup";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -69,6 +70,7 @@ export default async function RootLayout({
           </>
         ) : null}
         {children}
+        <FloatingChatPopup />
       </body>
     </html>
   );
