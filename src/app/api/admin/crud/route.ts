@@ -17,6 +17,8 @@ const ALLOWED_TABLES = new Set([
   "contact_messages",
   "website_settings",
   "testimonials",
+  "social_accounts",
+  "social_posts",
 ]);
 
 function revalidateAllPublic() {
@@ -73,6 +75,28 @@ export async function POST(request: Request) {
         return NextResponse.json(
           { error: "Role hanya boleh kontributor atau pengurus." },
           { status: 400 }
+        );
+      }
+    }
+
+    // Proteksi ekstra: Kontributor & Pengurus tidak boleh langsung approve/publish social_posts
+    if (
+      table === "social_posts" &&
+      auth.role !== "super_admin" &&
+      payload &&
+      typeof payload === "object"
+    ) {
+      const requestedStatus = (payload as { status?: string }).status;
+      if (
+        requestedStatus &&
+        ["approved", "scheduled", "published"].includes(requestedStatus)
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "Hanya Super Admin yang dapat menyetujui (Approval) atau mempublikasikan konten media sosial.",
+          },
+          { status: 403 }
         );
       }
     }

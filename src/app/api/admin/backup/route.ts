@@ -21,6 +21,8 @@ export async function GET() {
     "contact_messages",
     "website_settings",
     "testimonials",
+    "social_accounts",
+    "social_posts",
   ];
 
   const backup: Record<string, unknown> = {

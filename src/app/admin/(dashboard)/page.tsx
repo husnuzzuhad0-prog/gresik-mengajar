@@ -210,6 +210,18 @@ export default async function AdminDashboardPage() {
             </>
           )}
 
+          <Link
+            href="/admin/smms"
+            className="rounded-xl border border-slate-200 p-4 hover:bg-sky-50 hover:border-[#1E88E5] transition"
+          >
+            <div className="font-bold text-sm text-[#0F294A]">
+              Social Media (SMMS)
+            </div>
+            <div className="text-xs text-slate-500 mt-1">
+              TikTok, IG, FB &amp; YouTube
+            </div>
+          </Link>
+
           {role === "super_admin" && (
             <>
               <Link

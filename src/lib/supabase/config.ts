@@ -36,9 +36,10 @@ export const ROLE_ALLOWED_ROUTES: Record<StaffRole, string[]> = {
     "/admin/pesan",
     "/admin/pengaturan",
     "/admin/users",
+    "/admin/smms",
   ],
-  kontributor: ["/admin", "/admin/berita", "/admin/dokumentasi"],
-  pengurus: ["/admin", "/admin/program", "/admin/kemitraan"],
+  kontributor: ["/admin", "/admin/berita", "/admin/dokumentasi", "/admin/smms"],
+  pengurus: ["/admin", "/admin/program", "/admin/kemitraan", "/admin/smms"],
 };
 
 export const ROLE_ALLOWED_TABLES: Record<StaffRole, string[]> = {
@@ -56,9 +57,11 @@ export const ROLE_ALLOWED_TABLES: Record<StaffRole, string[]> = {
     "contact_messages",
     "website_settings",
     "testimonials",
+    "social_accounts",
+    "social_posts",
   ],
-  kontributor: ["news", "news_categories", "gallery_albums", "galleries"],
-  pengurus: ["programs", "partnerships"],
+  kontributor: ["news", "news_categories", "gallery_albums", "galleries", "social_posts"],
+  pengurus: ["programs", "partnerships", "social_posts"],
 };
 
 export function canRoleAccessRoute(role: StaffRole, pathname: string): boolean {

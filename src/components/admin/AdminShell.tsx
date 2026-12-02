@@ -17,6 +17,7 @@ import {
   MessageSquareQuote,
   Newspaper,
   Settings,
+  Share2,
   UserCog,
   Users,
   X,
@@ -60,6 +61,12 @@ const ADMIN_NAV: Array<{
     href: "/admin/kemitraan",
     icon: Handshake,
     roles: ["super_admin", "pengurus"],
+  },
+  {
+    label: "Social Media (SMMS)",
+    href: "/admin/smms",
+    icon: Share2,
+    roles: ["super_admin", "kontributor", "pengurus"],
   },
   {
     label: "Testimoni Relawan",

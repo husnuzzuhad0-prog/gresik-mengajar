@@ -190,6 +190,52 @@ export interface Testimonial {
   updated_at: string;
 }
 
+export type SocialPlatform = "tiktok" | "instagram" | "facebook" | "youtube";
+export type SocialAccountStatus = "connected" | "pending_oauth" | "disconnected";
+export type SocialPostStatus =
+  | "draft"
+  | "pending_approval"
+  | "approved"
+  | "scheduled"
+  | "published"
+  | "failed";
+
+export interface SocialAccount {
+  id: string;
+  platform: SocialPlatform;
+  account_name: string;
+  account_handle: string;
+  account_email: string | null;
+  status: SocialAccountStatus;
+  webhook_url: string | null;
+  followers_count: number;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SocialPost {
+  id: string;
+  title: string;
+  caption: string;
+  hashtags: string;
+  media_urls: string[];
+  media_type: "image" | "video" | "carousel";
+  platforms: SocialPlatform[];
+  scheduled_at: string | null;
+  published_at: string | null;
+  status: SocialPostStatus;
+  approval_notes: string | null;
+  created_by_email: string | null;
+  approved_by_email: string | null;
+  reach_count: number;
+  likes_count: number;
+  comments_count: number;
+  shares_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface WebsiteSettings {
   id: string;
   site_name: string;
