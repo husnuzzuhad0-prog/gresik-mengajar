@@ -84,7 +84,7 @@ const ADMIN_NAV: Array<{
     label: "Manajemen Relawan",
     href: "/admin/relawan",
     icon: Users,
-    roles: ["super_admin"],
+    roles: ["super_admin", "pengurus"],
   },
   {
     label: "Pesan Masuk",
@@ -200,6 +200,13 @@ export function AdminShell({
               {userEmail}
             </div>
           </div>
+          <Link
+            href="/portal/pengurus"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1E88E5]/80 px-3 py-2 text-xs font-semibold text-white hover:bg-[#1E88E5] transition"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+            <span>Portal Organisasi (/portal)</span>
+          </Link>
           <Link
             href="/"
             target="_blank"

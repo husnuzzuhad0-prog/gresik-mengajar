@@ -1,15 +1,23 @@
-import { createClient } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/supabase/admin";
 import { VolunteerManager } from "@/components/admin/VolunteerManager";
-import type { Volunteer } from "@/types/database";
+import type { Division, VolunteerProfile } from "@/types/database";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminRelawanPage() {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("volunteers")
-    .select("*")
-    .order("created_at", { ascending: false });
+  const admin = createServiceClient();
+  const [{ data: volunteers }, { data: divisions }] = await Promise.all([
+    admin
+      .from("volunteer_profiles")
+      .select("*, division:divisions(*)")
+      .order("created_at", { ascending: false }),
+    admin.from("divisions").select("*").order("name"),
+  ]);
 
-  return <VolunteerManager initialVolunteers={(data as Volunteer[]) || []} />;
+  return (
+    <VolunteerManager
+      initialVolunteers={(volunteers as VolunteerProfile[]) || []}
+      divisions={(divisions as Division[]) || []}
+    />
+  );
 }

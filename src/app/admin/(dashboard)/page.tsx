@@ -24,13 +24,18 @@ export default async function AdminDashboardPage() {
     { count: newsCount },
     { count: programsCount },
     { count: volunteersCount },
+    { count: pendingVolunteersCount },
     { count: galleryCount },
     { count: partnersCount },
     { count: unreadMessagesCount },
   ] = await Promise.all([
     supabase.from("news").select("*", { count: "exact", head: true }),
     supabase.from("programs").select("*", { count: "exact", head: true }),
-    supabase.from("volunteers").select("*", { count: "exact", head: true }),
+    supabase.from("volunteer_profiles").select("*", { count: "exact", head: true }),
+    supabase
+      .from("volunteer_profiles")
+      .select("*", { count: "exact", head: true })
+      .eq("verification_status", "pending"),
     supabase.from("galleries").select("*", { count: "exact", head: true }),
     supabase.from("partnerships").select("*", { count: "exact", head: true }),
     supabase
@@ -73,12 +78,12 @@ export default async function AdminDashboardPage() {
       roles: ["super_admin", "pengurus"] as StaffRole[],
     },
     {
-      label: "Pendaftar Relawan",
+      label: `Pendaftar Relawan (${pendingVolunteersCount ?? 0} Pending)`,
       value: volunteersCount ?? 0,
       href: "/admin/relawan",
       icon: Users,
       color: "bg-orange-50 text-[#F97316]",
-      roles: ["super_admin"] as StaffRole[],
+      roles: ["super_admin", "pengurus"] as StaffRole[],
     },
     {
       label: "Pesan Belum Dibaca",
@@ -185,6 +190,17 @@ export default async function AdminDashboardPage() {
 
           {(role === "super_admin" || role === "pengurus") && (
             <>
+              <Link
+                href="/admin/relawan"
+                className="rounded-xl border border-slate-200 p-4 hover:bg-sky-50 hover:border-[#1E88E5] transition"
+              >
+                <div className="font-bold text-sm text-[#0F294A]">
+                  Verifikasi Relawan ({pendingVolunteersCount ?? 0})
+                </div>
+                <div className="text-xs text-slate-500 mt-1">
+                  Terima / tolak calon relawan
+                </div>
+              </Link>
               <Link
                 href="/admin/program"
                 className="rounded-xl border border-slate-200 p-4 hover:bg-sky-50 hover:border-[#1E88E5] transition"
