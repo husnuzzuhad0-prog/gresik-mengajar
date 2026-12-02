@@ -11,7 +11,8 @@ import { getDomsSession } from "@/lib/doms-auth";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { Badge, Card } from "@/components/ui/primitives";
 import { formatDateIndo } from "@/lib/utils";
-import type { NewsItem, WorkPlan } from "@/types/database";
+import { ScheduleAndWorkPlanHistory } from "@/components/portal/ScheduleAndWorkPlanHistory";
+import type { ActivitySchedule, NewsItem, WorkPlan } from "@/types/database";
 
 export const dynamic = "force-dynamic";
 
@@ -29,20 +30,29 @@ export default async function DashboardKontributorPage() {
   }
 
   const admin = createServiceClient();
-  const [{ data: myNews }, { count: galleryCount }, { data: workPlans }] =
-    await Promise.all([
-      admin
-        .from("news")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(5),
-      admin.from("galleries").select("*", { count: "exact", head: true }),
-      admin
-        .from("work_plans")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(5),
-    ]);
+  const [
+    { data: myNews },
+    { count: galleryCount },
+    { data: workPlans },
+    { data: schedules },
+  ] = await Promise.all([
+    admin
+      .from("news")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(5),
+    admin.from("galleries").select("*", { count: "exact", head: true }),
+    admin
+      .from("work_plans")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(10),
+    admin
+      .from("activity_schedules")
+      .select("*")
+      .order("event_date", { ascending: false })
+      .limit(10),
+  ]);
 
   return (
     <div className="space-y-8">
@@ -177,6 +187,11 @@ export default async function DashboardKontributorPage() {
           )}
         </Card>
       </div>
+
+      <ScheduleAndWorkPlanHistory
+        schedules={(schedules as ActivitySchedule[]) || []}
+        workPlans={(workPlans as WorkPlan[]) || []}
+      />
     </div>
   );
 }

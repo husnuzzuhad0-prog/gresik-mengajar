@@ -6,6 +6,8 @@ import type {
   ContributionHistory,
   Division,
   Program,
+  VolunteerEducation,
+  VolunteerExperience,
   VolunteerProfile,
   WorkPlan,
 } from "@/types/database";
@@ -24,6 +26,8 @@ export default async function AdminRelawanPage() {
     { data: confirmations },
     { data: contributions },
     { data: certificates },
+    { data: educations },
+    { data: experiences },
   ] = await Promise.all([
     admin
       .from("volunteer_profiles")
@@ -51,6 +55,8 @@ export default async function AdminRelawanPage() {
       .from("certificates")
       .select("*")
       .order("issued_at", { ascending: false }),
+    admin.from("volunteer_educations").select("*"),
+    admin.from("volunteer_experiences").select("*"),
   ]);
 
   const volList = (volunteers as VolunteerProfile[]) || [];
@@ -65,6 +71,20 @@ export default async function AdminRelawanPage() {
     };
   });
 
+  const educationsByVol: Record<string, VolunteerEducation[]> = {};
+  (educations || []).forEach((ed) => {
+    const vid = ed.volunteer_id;
+    educationsByVol[vid] = educationsByVol[vid] || [];
+    educationsByVol[vid].push(ed as VolunteerEducation);
+  });
+
+  const experiencesByVol: Record<string, VolunteerExperience[]> = {};
+  (experiences || []).forEach((ex) => {
+    const vid = ex.volunteer_id;
+    experiencesByVol[vid] = experiencesByVol[vid] || [];
+    experiencesByVol[vid].push(ex as VolunteerExperience);
+  });
+
   return (
     <VolunteerManager
       initialVolunteers={volList}
@@ -75,6 +95,8 @@ export default async function AdminRelawanPage() {
       initialConfirmations={enrichedConfirmations}
       initialContributions={(contributions as ContributionHistory[]) || []}
       initialCertificates={(certificates as Certificate[]) || []}
+      educationsByVol={educationsByVol}
+      experiencesByVol={experiencesByVol}
     />
   );
 }

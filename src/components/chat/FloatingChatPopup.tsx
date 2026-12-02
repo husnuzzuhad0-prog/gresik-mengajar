@@ -38,7 +38,49 @@ export function FloatingChatPopup() {
   const [activePeerName, setActivePeerName] = useState("");
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const dragRef = useRef<{
+    dragging: boolean;
+    startX: number;
+    startY: number;
+    origX: number;
+    origY: number;
+  }>({ dragging: false, startX: 0, startY: 0, origX: 0, origY: 0 });
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  const onDragStart = (clientX: number, clientY: number) => {
+    dragRef.current = {
+      dragging: true,
+      startX: clientX,
+      startY: clientY,
+      origX: offset.x,
+      origY: offset.y,
+    };
+  };
+
+  useEffect(() => {
+    const onMove = (e: MouseEvent | TouchEvent) => {
+      if (!dragRef.current.dragging) return;
+      const pt = "touches" in e ? e.touches[0] : e;
+      setOffset({
+        x: dragRef.current.origX + (pt.clientX - dragRef.current.startX),
+        y: dragRef.current.origY + (pt.clientY - dragRef.current.startY),
+      });
+    };
+    const onUp = () => {
+      dragRef.current.dragging = false;
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    window.addEventListener("touchmove", onMove);
+    window.addEventListener("touchend", onUp);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+      window.removeEventListener("touchmove", onMove);
+      window.removeEventListener("touchend", onUp);
+    };
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -162,17 +204,28 @@ export function FloatingChatPopup() {
   if (!ready || !currentUser) return null;
 
   return (
-    <div className="fixed bottom-5 left-5 z-50 print:hidden">
+    <div
+      className="fixed bottom-5 left-5 z-50 print:hidden"
+      style={{ transform: `translate(${offset.x}px, ${offset.y}px)` }}
+    >
       {open ? (
         <div className="w-[340px] sm:w-[390px] h-[500px] rounded-3xl bg-white shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
-          {/* Header */}
-          <div className="bg-[#0F294A] text-white px-4 py-3.5 flex items-center justify-between">
+          {/* Header (Bisa Digeser / Draggable) */}
+          <div
+            onMouseDown={(e) => onDragStart(e.clientX, e.clientY)}
+            onTouchStart={(e) =>
+              onDragStart(e.touches[0].clientX, e.touches[0].clientY)
+            }
+            className="bg-[#0F294A] text-white px-4 py-3.5 flex items-center justify-between cursor-move select-none"
+            title="Geser jendela chat"
+          >
             <div>
               <div className="text-sm font-extrabold">
                 Chat Komunitas Gresik Mengajar
               </div>
               <div className="text-[10px] text-sky-300">
-                Super Admin &bull; Pengurus &bull; Kontributor &bull; Relawan
+                Geser untuk memindahkan &bull; Super Admin, Pengurus,
+                Kontributor &amp; Relawan
               </div>
             </div>
             <button

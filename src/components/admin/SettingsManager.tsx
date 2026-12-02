@@ -23,6 +23,20 @@ export function SettingsManager({
     (initialSettings.volunteer_benefits || []).join("\n")
   );
   const [faqs, setFaqs] = useState<FaqItem[]>(initialSettings.faqs || []);
+  const [customTexts, setCustomTexts] = useState<Record<string, string>>(
+    initialSettings.custom_texts || {
+      programs_badge: "Program Unggulan",
+      programs_title: "Aksi Nyata untuk Pendidikan Gresik",
+      programs_subtitle:
+        "Program kolaboratif yang dirancang untuk mendampingi siswa, guru, dan komunitas belajar di berbagai wilayah Kabupaten Gresik.",
+      news_badge: "Berita & Artikel",
+      news_title: "Kabar Terbaru dari Gresik Mengajar",
+      gallery_badge: "Galeri Dokumentasi",
+      gallery_title: "Jejak Langkah di Lapangan",
+      testimonials_badge: "Suara Relawan & Mitra",
+      testimonials_title: "Cerita & Testimoni Penggerak",
+    }
+  );
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -115,6 +129,7 @@ export function SettingsManager({
       apk_version: form.apk_version || "1.0.0",
       apk_size: form.apk_size || "12 MB",
       apk_release_notes: form.apk_release_notes || "",
+      custom_texts: customTexts,
     };
 
     const { error } = await adminCrud({
@@ -792,6 +807,37 @@ export function SettingsManager({
             }
             className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm"
           />
+        </Card>
+
+        {/* Editor Diksi & Judul Bagian Website */}
+        <Card className="p-6 space-y-4">
+          <h2 className="text-base font-bold text-[#0F294A]">
+            Editor Diksi &amp; Judul Bagian Website
+          </h2>
+          <p className="text-xs text-slate-500">
+            Ubah setiap judul, lencana, dan subjudul bagian pada website publik
+            sesuai kebutuhan organisasi.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {Object.entries(customTexts).map(([key, val]) => (
+              <div key={key}>
+                <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+                  {key.replace(/_/g, " ")}
+                </label>
+                <input
+                  type="text"
+                  value={val}
+                  onChange={(e) =>
+                    setCustomTexts((prev) => ({
+                      ...prev,
+                      [key]: e.target.value,
+                    }))
+                  }
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                />
+              </div>
+            ))}
+          </div>
         </Card>
 
         <Button type="submit" variant="primary" size="lg" disabled={saving}>

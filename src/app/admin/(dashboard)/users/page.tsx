@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import { createClient, getAuthenticatedStaff } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/supabase/admin";
 import { UserRoleManager } from "@/components/admin/UserRoleManager";
-import type { AdminUser } from "@/types/database";
+import type { AdminUser, UserAccount } from "@/types/database";
 
 export const dynamic = "force-dynamic";
 
@@ -12,10 +13,22 @@ export default async function AdminUsersPage() {
   }
 
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("admin_users")
-    .select("*")
-    .order("created_at", { ascending: true });
+  const admin = createServiceClient();
+  const [{ data }, { data: allAccounts }] = await Promise.all([
+    supabase
+      .from("admin_users")
+      .select("*")
+      .order("created_at", { ascending: true }),
+    admin
+      .from("user_accounts")
+      .select("id, username, email, full_name, primary_role, active_role")
+      .order("full_name"),
+  ]);
 
-  return <UserRoleManager initialUsers={(data as AdminUser[]) || []} />;
+  return (
+    <UserRoleManager
+      initialUsers={(data as AdminUser[]) || []}
+      allAccounts={(allAccounts as UserAccount[]) || []}
+    />
+  );
 }

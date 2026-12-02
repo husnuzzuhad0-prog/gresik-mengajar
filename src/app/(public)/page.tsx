@@ -20,6 +20,7 @@ import {
   getWebsiteSettings,
 } from "@/lib/data";
 import { HeroSlider } from "@/components/home/HeroSlider";
+import { InteractiveStats } from "@/components/home/InteractiveStats";
 import { TestimonialSlider } from "@/components/home/TestimonialSlider";
 import { FaqAccordion } from "@/components/home/FaqAccordion";
 import { Badge, Card } from "@/components/ui/primitives";
@@ -141,28 +142,7 @@ export default async function HomePage() {
               </span>
             </div>
           )}
-          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
-            {stats.map((stat) => {
-              const Icon = stat.icon;
-              return (
-                <div
-                  key={stat.label}
-                  className="flex flex-col items-center text-center p-2"
-                >
-                  <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50 text-[#1E88E5]">
-                    <Icon className="h-6 w-6" />
-                  </div>
-                  <div className="text-2xl sm:text-3xl font-extrabold text-[#0F294A]">
-                    {stat.value.toLocaleString("id-ID")}
-                    {stat.suffix}
-                  </div>
-                  <div className="mt-1 text-xs sm:text-sm font-medium text-slate-500">
-                    {stat.label}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <InteractiveStats settings={settings} />
         </div>
       </section>
       )}
@@ -173,15 +153,18 @@ export default async function HomePage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <Badge variant="blue">Program Unggulan</Badge>
+              <Badge variant="blue">
+                {settings.custom_texts?.programs_badge || "Program Unggulan"}
+              </Badge>
               {programsDemo && <Badge variant="demo">DATA DEMO</Badge>}
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F294A]">
-              Aksi Nyata untuk Pendidikan Gresik
+              {settings.custom_texts?.programs_title ||
+                "Aksi Nyata untuk Pendidikan Gresik"}
             </h2>
             <p className="mt-2 text-slate-600 max-w-2xl">
-              Program kolaboratif yang dirancang untuk mendampingi siswa, guru,
-              dan komunitas belajar di berbagai wilayah Kabupaten Gresik.
+              {settings.custom_texts?.programs_subtitle ||
+                "Program kolaboratif yang dirancang untuk mendampingi siswa, guru, dan komunitas belajar di berbagai wilayah Kabupaten Gresik."}
             </p>
           </div>
           <Link

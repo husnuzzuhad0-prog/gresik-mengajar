@@ -2,10 +2,13 @@ import { redirect } from "next/navigation";
 import { getDomsSession } from "@/lib/doms-auth";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { PengurusDashboardClient } from "@/components/portal/PengurusDashboardClient";
+import { ScheduleAndWorkPlanHistory } from "@/components/portal/ScheduleAndWorkPlanHistory";
 import type {
+  ActivitySchedule,
   AnnouncementItem,
   Division,
   VolunteerProfile,
+  WorkPlan,
 } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +34,8 @@ export default async function DashboardPengurusPage() {
     { count: totalPrograms },
     { count: upcomingSchedules },
     { count: totalWorkPlans },
+    { data: allSchedules },
+    { data: allWorkPlans },
   ] = await Promise.all([
     admin.from("user_accounts").select("primary_role"),
     admin
@@ -54,6 +59,16 @@ export default async function DashboardPengurusPage() {
       .select("*", { count: "exact", head: true })
       .gte("event_date", new Date().toISOString().slice(0, 10)),
     admin.from("work_plans").select("*", { count: "exact", head: true }),
+    admin
+      .from("activity_schedules")
+      .select("*")
+      .order("event_date", { ascending: false })
+      .limit(10),
+    admin
+      .from("work_plans")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(10),
   ]);
 
   const volList = (volunteers as VolunteerProfile[]) || [];
@@ -80,12 +95,18 @@ export default async function DashboardPengurusPage() {
   };
 
   return (
-    <PengurusDashboardClient
-      stats={stats}
-      initialVolunteers={volList}
-      divisions={(divisions as Division[]) || []}
-      initialAnnouncements={(announcements as AnnouncementItem[]) || []}
-      auditLogs={auditLogs || []}
-    />
+    <div className="space-y-8">
+      <PengurusDashboardClient
+        stats={stats}
+        initialVolunteers={volList}
+        divisions={(divisions as Division[]) || []}
+        initialAnnouncements={(announcements as AnnouncementItem[]) || []}
+        auditLogs={auditLogs || []}
+      />
+      <ScheduleAndWorkPlanHistory
+        schedules={(allSchedules as ActivitySchedule[]) || []}
+        workPlans={(allWorkPlans as WorkPlan[]) || []}
+      />
+    </div>
   );
 }

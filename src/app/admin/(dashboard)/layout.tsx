@@ -19,10 +19,16 @@ export default async function AdminDashboardLayout({
     redirect("/admin/access-denied");
   }
 
+  if ((auth.role as string) === "relawan") {
+    redirect("/portal/relawan");
+  }
+
   return (
     <AdminShell
       userEmail={auth.user.email || ""}
       role={auth.role}
+      primaryRole={auth.primaryRole}
+      permissions={auth.permissions}
     >
       {children}
     </AdminShell>

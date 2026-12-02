@@ -32,6 +32,7 @@ const ADMIN_NAV: Array<{
   href: string;
   icon: React.ComponentType<{ className?: string }>;
   roles: StaffRole[];
+  permKey?: string;
 }> = [
   {
     label: "Dashboard Utama",
@@ -56,18 +57,21 @@ const ADMIN_NAV: Array<{
     href: "/admin/program",
     icon: FolderKanban,
     roles: ["super_admin", "pengurus"],
+    permKey: "program",
   },
   {
     label: "Manajemen Kemitraan",
     href: "/admin/kemitraan",
     icon: Handshake,
     roles: ["super_admin", "pengurus"],
+    permKey: "kemitraan",
   },
   {
     label: "Social Media (SMMS)",
     href: "/admin/smms",
     icon: Share2,
     roles: ["super_admin", "kontributor", "pengurus"],
+    permKey: "smms",
   },
   {
     label: "Testimoni Relawan",
@@ -86,6 +90,7 @@ const ADMIN_NAV: Array<{
     href: "/admin/relawan",
     icon: Users,
     roles: ["super_admin", "pengurus"],
+    permKey: "relawan",
   },
   {
     label: "Pesan Masuk",
@@ -122,16 +127,44 @@ const ROLE_LABELS: Record<StaffRole, string> = {
 export function AdminShell({
   userEmail,
   role,
+  primaryRole,
+  permissions = ["*"],
   children,
 }: {
   userEmail: string;
   role: StaffRole;
+  primaryRole?: StaffRole;
+  permissions?: string[];
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const visibleNav = ADMIN_NAV.filter((item) => item.roles.includes(role));
+  const visibleNav = ADMIN_NAV.filter((item) => {
+    if (!item.roles.includes(role)) return false;
+    if (role === "pengurus" && item.permKey && !permissions.includes("*")) {
+      return permissions.includes(item.permKey);
+    }
+    return true;
+  });
+
+  const effPrimary = primaryRole || role;
+  const switchOptions: StaffRole[] =
+    effPrimary === "pengurus"
+      ? ["pengurus", "kontributor"]
+      : [];
+
+  const handleQuickSwitch = async (targetRole: string) => {
+    const res = await fetch("/api/portal/switch-role", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ targetRole }),
+    });
+    if (res.ok) {
+      window.location.href =
+        targetRole === "relawan" ? "/portal/relawan" : "/admin";
+    }
+  };
 
   const handleLogout = async () => {
     const supabase = createClient();
@@ -246,8 +279,24 @@ export function AdminShell({
           <div className="text-sm font-semibold text-slate-500 hidden sm:block">
             Panel Pengelola Konten Resmi Gresik Mengajar
           </div>
-          <div className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-3 py-1">
-            {ROLE_LABELS[role]}: {userEmail}
+          <div className="flex items-center gap-2">
+            {(effPrimary === "pengurus" || effPrimary === "kontributor") && (
+              <select
+                value={role}
+                onChange={(e) => handleQuickSwitch(e.target.value)}
+                aria-label="Ganti Role Aktif"
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-[#0F294A] outline-none cursor-pointer"
+              >
+                {effPrimary === "pengurus" && (
+                  <option value="pengurus">Role: Pengurus</option>
+                )}
+                <option value="kontributor">Role: Kontributor</option>
+                <option value="relawan">Role: Relawan</option>
+              </select>
+            )}
+            <div className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-3 py-1">
+              {ROLE_LABELS[role]}: {userEmail}
+            </div>
           </div>
         </header>
 

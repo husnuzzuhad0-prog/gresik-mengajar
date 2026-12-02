@@ -5,6 +5,7 @@ export interface AdminUser {
   email: string;
   full_name: string;
   role: StaffRole;
+  permissions?: string[];
   is_active: boolean;
   last_login_at: string | null;
   created_at: string;
@@ -293,6 +294,7 @@ export interface WebsiteSettings {
   apk_version?: string;
   apk_size?: string;
   apk_release_notes?: string;
+  custom_texts?: Record<string, string>;
   created_at: string;
   updated_at: string;
 }

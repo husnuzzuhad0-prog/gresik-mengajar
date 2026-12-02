@@ -261,6 +261,27 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: true });
     }
 
+    if (action === "submit_testimonial") {
+      const { quote, rating = 5 } = payload;
+      const { data, error } = await admin
+        .from("testimonials")
+        .insert({
+          name: session.volunteer?.full_name || session.account.full_name,
+          role: session.volunteer?.division?.name
+            ? `Relawan — ${session.volunteer.division.name}`
+            : "Relawan Aktif Gresik Mengajar",
+          quote: String(quote || "").trim(),
+          photo_url: session.volunteer?.photo_url || null,
+          rating: Number(rating || 5),
+          is_active: true,
+          is_demo: false,
+        })
+        .select()
+        .single();
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+      return NextResponse.json({ data });
+    }
+
     return NextResponse.json({ error: "Aksi tidak dikenal." }, { status: 400 });
   } catch {
     return NextResponse.json(

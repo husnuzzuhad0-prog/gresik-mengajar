@@ -12,11 +12,14 @@ import { getDomsSession } from "@/lib/doms-auth";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { Badge, Card } from "@/components/ui/primitives";
 import { formatDateIndo } from "@/lib/utils";
+import { ScheduleAndWorkPlanHistory } from "@/components/portal/ScheduleAndWorkPlanHistory";
+import { VolunteerTestimonialBox } from "@/components/portal/VolunteerTestimonialBox";
 import type {
   ActivitySchedule,
   AnnouncementItem,
   ContributionHistory,
   NotificationItem,
+  WorkPlan,
 } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +38,8 @@ export default async function DashboardRelawanPage() {
     { data: announcements },
     { data: contributions },
     { data: notifications },
+    { data: allSchedules },
+    { data: workPlans },
   ] = await Promise.all([
     admin
       .from("program_participants")
@@ -65,6 +70,16 @@ export default async function DashboardRelawanPage() {
       .or(`user_id.eq.${userId},user_id.is.null`)
       .order("created_at", { ascending: false })
       .limit(5),
+    admin
+      .from("activity_schedules")
+      .select("*")
+      .order("event_date", { ascending: false })
+      .limit(10),
+    admin
+      .from("work_plans")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(10),
   ]);
 
   return (
@@ -296,6 +311,15 @@ export default async function DashboardRelawanPage() {
           )}
         </Card>
       </div>
+
+      {/* Histori Jadwal Kegiatan & Rencana Kerja */}
+      <ScheduleAndWorkPlanHistory
+        schedules={(allSchedules as ActivitySchedule[]) || []}
+        workPlans={(workPlans as WorkPlan[]) || []}
+      />
+
+      {/* Testimoni Relawan */}
+      <VolunteerTestimonialBox />
     </div>
   );
 }

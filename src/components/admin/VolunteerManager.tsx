@@ -2,10 +2,14 @@
 
 import React, { useMemo, useState } from "react";
 import {
+  Award,
   CheckCircle2,
   Download,
   Eye,
+  FileText,
   Loader2,
+  Mail,
+  MessageCircle,
   Search,
   UserCheck,
   UserX,
@@ -18,10 +22,12 @@ import type {
   ContributionHistory,
   Division,
   Program,
+  VolunteerEducation,
+  VolunteerExperience,
   VolunteerProfile,
   WorkPlan,
 } from "@/types/database";
-import { formatDateIndo } from "@/lib/utils";
+import { formatDateIndo, formatWhatsAppLink } from "@/lib/utils";
 import { Badge, Button, Card } from "@/components/ui/primitives";
 import {
   CertificateTab,
@@ -39,6 +45,8 @@ export function VolunteerManager({
   initialConfirmations = [],
   initialContributions = [],
   initialCertificates = [],
+  educationsByVol = {},
+  experiencesByVol = {},
 }: {
   initialVolunteers: VolunteerProfile[];
   divisions: Division[];
@@ -48,6 +56,8 @@ export function VolunteerManager({
   initialConfirmations?: WorkPlanConfirmationRow[];
   initialContributions?: ContributionHistory[];
   initialCertificates?: Certificate[];
+  educationsByVol?: Record<string, VolunteerEducation[]>;
+  experiencesByVol?: Record<string, VolunteerExperience[]>;
 }) {
   const [activeHubTab, setActiveHubTab] = useState<
     "verifikasi" | "jadwal" | "rencana" | "sertifikat"
@@ -363,6 +373,7 @@ export function VolunteerManager({
                 <th className="px-5 py-3.5">Calon / Relawan</th>
                 <th className="px-5 py-3.5">ID Relawan</th>
                 <th className="px-5 py-3.5">Instansi &amp; Kontak</th>
+                <th className="px-5 py-3.5">Distribusi Sertifikat</th>
                 <th className="px-5 py-3.5">Status</th>
                 <th className="px-5 py-3.5 text-right">Keputusan &amp; Aksi</th>
               </tr>
@@ -371,14 +382,18 @@ export function VolunteerManager({
               {filtered.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={5}
+                    colSpan={6}
                     className="px-5 py-10 text-center text-slate-500"
                   >
                     Belum ada pendaftar relawan pada kategori ini.
                   </td>
                 </tr>
               ) : (
-                filtered.map((v) => (
+                filtered.map((v) => {
+                  const certCount = initialCertificates.filter(
+                    (c) => c.user_id === v.user_id
+                  ).length;
+                  return (
                   <tr key={v.id} className="hover:bg-slate-50/50">
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
@@ -415,10 +430,44 @@ export function VolunteerManager({
                       <div className="font-semibold text-slate-800">
                         {v.institution || "-"}
                       </div>
-                      <div>{v.email}</div>
-                      <div className="font-semibold text-emerald-700">
-                        {v.whatsapp}
+                      <div className="flex items-center gap-2 mt-1">
+                        <a
+                          href={`mailto:${v.email}`}
+                          className="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2 py-0.5 text-[11px] font-bold text-[#1E88E5] hover:bg-sky-100"
+                          title="Kirim Email"
+                        >
+                          <Mail className="h-3 w-3" />
+                          <span>Email</span>
+                        </a>
+                        <a
+                          href={formatWhatsAppLink(
+                            v.whatsapp,
+                            `Halo ${v.full_name}, salam hangat dari Pengurus Gresik Mengajar!`
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100"
+                          title="Chat WhatsApp"
+                        >
+                          <MessageCircle className="h-3 w-3" />
+                          <span>Chat WA</span>
+                        </a>
                       </div>
+                    </td>
+                    <td className="px-5 py-4 text-xs">
+                      {certCount > 0 ? (
+                        <Badge variant="green">
+                          <Award className="h-3 w-3" /> {certCount} Sertifikat
+                        </Badge>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setActiveHubTab("sertifikat")}
+                          className="text-xs font-bold text-[#1E88E5] hover:underline cursor-pointer"
+                        >
+                          + Kirim Sertifikat
+                        </button>
+                      )}
                     </td>
                     <td className="px-5 py-4 space-y-1">
                       <div>
@@ -509,7 +558,8 @@ export function VolunteerManager({
                       )}
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -599,6 +649,73 @@ export function VolunteerManager({
                 <strong>4. Harapan:</strong>{" "}
                 {selectedVol.motivation_expectation}
               </div>
+            </div>
+
+            {/* Dokumen CV, Sertifikat Kompetensi, Pendidikan & Pengalaman */}
+            <div className="rounded-2xl border border-slate-200 p-4 space-y-3 text-xs">
+              <div className="font-extrabold uppercase text-[#0F294A]">
+                Dokumen, Pendidikan &amp; Pengalaman Organisasi
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {selectedVol.cv_url ? (
+                  <a
+                    href={`/api/admin/volunteer-doc?path=${encodeURIComponent(
+                      selectedVol.cv_url
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-sky-50 border border-sky-200 px-3 py-2 font-bold text-[#1E88E5] hover:bg-sky-100"
+                  >
+                    <FileText className="h-4 w-4" />
+                    <span>Unduh / Lihat CV (PDF)</span>
+                  </a>
+                ) : (
+                  <span className="text-slate-400">CV tidak dilampirkan</span>
+                )}
+                {selectedVol.certificate_url && (
+                  <a
+                    href={`/api/admin/volunteer-doc?path=${encodeURIComponent(
+                      selectedVol.certificate_url
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 font-bold text-emerald-700 hover:bg-emerald-100"
+                  >
+                    <Award className="h-4 w-4" />
+                    <span>Unduh / Lihat Sertifikat Kompetensi (PDF)</span>
+                  </a>
+                )}
+              </div>
+
+              {(educationsByVol[selectedVol.id] || []).length > 0 && (
+                <div>
+                  <strong className="text-slate-600">Pendidikan:</strong>
+                  <ul className="list-disc pl-4 mt-1 text-slate-700">
+                    {(educationsByVol[selectedVol.id] || []).map((ed, i) => (
+                      <li key={i}>
+                        {ed.level} — {ed.institution_name} ({ed.major},{" "}
+                        {ed.start_year}–{ed.end_year})
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {(experiencesByVol[selectedVol.id] || []).length > 0 && (
+                <div>
+                  <strong className="text-slate-600">
+                    Pengalaman Organisasi:
+                  </strong>
+                  <ul className="list-disc pl-4 mt-1 text-slate-700">
+                    {(experiencesByVol[selectedVol.id] || []).map((ex, i) => (
+                      <li key={i}>
+                        <strong>{ex.organization_name}</strong> ({ex.position},{" "}
+                        {ex.period}): {ex.description}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-slate-200">

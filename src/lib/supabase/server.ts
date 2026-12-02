@@ -61,6 +61,8 @@ export async function getAuthenticatedStaff() {
         configured: true as const,
         user,
         role: "super_admin" as StaffRole,
+        primaryRole: "super_admin" as StaffRole,
+        permissions: ["*"],
         isStaff: true,
         isAdmin: true,
         error: null,
@@ -69,7 +71,7 @@ export async function getAuthenticatedStaff() {
 
     const { data: staffRecord } = await supabase
       .from("admin_users")
-      .select("id, email, role, is_active")
+      .select("id, email, role, permissions, is_active")
       .ilike("email", user.email)
       .eq("is_active", true)
       .maybeSingle();
@@ -78,10 +80,30 @@ export async function getAuthenticatedStaff() {
       staffRecord &&
       (staffRecord.role === "kontributor" || staffRecord.role === "pengurus")
     ) {
+      // Cek active_role dari user_accounts jika user sedang berpindah role
+      const { data: ua } = await supabase
+        .from("user_accounts")
+        .select("active_role")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      const effectiveRole =
+        ua?.active_role &&
+        ["pengurus", "kontributor", "relawan"].includes(ua.active_role)
+          ? ua.active_role
+          : staffRecord.role;
+
       return {
         configured: true as const,
         user,
-        role: staffRecord.role as StaffRole,
+        role: effectiveRole as StaffRole,
+        primaryRole: staffRecord.role as StaffRole,
+        permissions: (staffRecord.permissions as string[]) || [
+          "relawan",
+          "program",
+          "kemitraan",
+          "smms",
+        ],
         isStaff: true,
         isAdmin: false,
         error: null,

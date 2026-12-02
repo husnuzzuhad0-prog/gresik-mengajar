@@ -115,9 +115,9 @@ export function ApkDownloadClient({
           <div className="lg:col-span-4 flex justify-center">
             <div className="h-44 w-44 rounded-3xl bg-white/10 border border-white/20 p-5 flex flex-col items-center justify-center text-center shadow-2xl">
               <img
-                src="/icon.svg"
-                alt="Ikon Aplikasi Gresik Mengajar"
-                className="h-24 w-24 rounded-2xl shadow-md mb-3"
+                src="https://gkkgsjpxdfqmyjaxsnyr.supabase.co/storage/v1/object/public/media/branding/1795936681451-h36bxx.jpeg"
+                alt="Logo Aplikasi Gresik Mengajar"
+                className="h-24 w-24 rounded-2xl object-cover shadow-md mb-3 bg-white"
               />
               <span className="text-xs font-bold tracking-wider uppercase text-sky-200">
                 Gresik Mengajar App
