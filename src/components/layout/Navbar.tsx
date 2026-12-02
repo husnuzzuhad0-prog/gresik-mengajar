@@ -22,6 +22,7 @@ const NAV_ITEMS = [
   { label: "Berita & Artikel", href: "/berita" },
   { label: "Dokumentasi", href: "/dokumentasi" },
   { label: "Relawan", href: "/relawan" },
+  { label: "Direktori Relawan", href: "/direktori-relawan" },
   { label: "Kemitraan", href: "/kemitraan" },
   { label: "Kontak Kami", href: "/kontak" },
 ];
@@ -150,11 +151,18 @@ export function Navbar({ settings }: { settings: WebsiteSettings }) {
             </button>
 
             <Link
+              href="/login"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-[#0F294A] px-3.5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#1E88E5] transition-colors"
+            >
+              <span>LOGIN RELAWAN</span>
+            </Link>
+
+            <Link
               href="/relawan"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-[#F97316] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#ea660a] transition-colors"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-xl bg-[#F97316] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#ea660a] transition-colors"
             >
               <UserCheck className="h-4 w-4" />
-              <span>Jadi Relawan</span>
+              <span>Daftar</span>
             </Link>
 
             <button
@@ -197,8 +205,14 @@ export function Navbar({ settings }: { settings: WebsiteSettings }) {
                 );
               })}
               <Link
+                href="/login"
+                className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-[#0F294A] px-4 py-3 text-sm font-semibold text-white"
+              >
+                <span>LOGIN RELAWAN</span>
+              </Link>
+              <Link
                 href="/relawan"
-                className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-[#F97316] px-4 py-3 text-sm font-semibold text-white"
+                className="mt-1.5 flex items-center justify-center gap-2 rounded-xl bg-[#F97316] px-4 py-3 text-sm font-semibold text-white"
               >
                 <UserCheck className="h-4 w-4" />
                 <span>Bergabung Menjadi Relawan</span>

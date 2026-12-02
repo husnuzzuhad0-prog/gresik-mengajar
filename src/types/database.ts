@@ -281,3 +281,208 @@ export interface WebsiteSettings {
   created_at: string;
   updated_at: string;
 }
+
+// ============================================================================
+// DOMS (DIGITAL ORGANIZATION MANAGEMENT SYSTEM) TYPES
+// ============================================================================
+export type DomsRole = "super_admin" | "pengurus" | "kontributor" | "relawan";
+export type AccountStatus = "active" | "restricted" | "suspended";
+export type VerificationStatus = "pending" | "approved" | "rejected";
+export type MembershipStatus = "active" | "inactive";
+
+export interface UserAccount {
+  id: string;
+  username: string;
+  email: string;
+  full_name: string;
+  primary_role: DomsRole;
+  active_role: DomsRole;
+  account_status: AccountStatus;
+  is_online: boolean;
+  last_seen_at: string | null;
+  privacy_show_online: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Division {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  coordinator_name: string | null;
+  created_at: string;
+}
+
+export interface VolunteerEducation {
+  id?: string;
+  level: string;
+  institution_name: string;
+  major: string;
+  start_year: string;
+  end_year: string;
+}
+
+export interface VolunteerExperience {
+  id?: string;
+  organization_name: string;
+  position: string;
+  period: string;
+  description: string;
+}
+
+export interface VolunteerProfile {
+  id: string;
+  user_id: string;
+  volunteer_code: string | null;
+  full_name: string;
+  birth_place: string;
+  birth_date: string | null;
+  gender: string;
+  address: string;
+  whatsapp: string;
+  email: string;
+  institution: string;
+  skills: string;
+  interests: string;
+  education_experience: string;
+  social_experience: string;
+  empowerment_experience: string;
+  preferred_division: string;
+  motivation_reason: string;
+  motivation_contribution: string;
+  motivation_experience: string;
+  motivation_expectation: string;
+  photo_url: string | null;
+  cv_url: string | null;
+  certificate_url: string | null;
+  agreed_policy: boolean;
+  agreed_ethics: boolean;
+  agreed_data_accuracy: boolean;
+  agreed_privacy: boolean;
+  agreed_public_directory: boolean;
+  show_institution_public: boolean;
+  show_division_public: boolean;
+  verification_status: VerificationStatus;
+  membership_status: MembershipStatus;
+  division_id: string | null;
+  division?: Division | null;
+  joined_at: string | null;
+  admin_notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ActivitySchedule {
+  id: string;
+  program_id: string | null;
+  title: string;
+  description: string;
+  event_date: string;
+  start_time: string;
+  end_time: string;
+  location: string;
+  pic_name: string;
+  assigned_user_ids: string[];
+  status: "upcoming" | "ongoing" | "completed" | "cancelled";
+  created_at: string;
+}
+
+export interface WorkPlan {
+  id: string;
+  title: string;
+  background: string;
+  objectives: string;
+  target_audience: string;
+  success_indicators: string;
+  stages_json: Array<{ title: string; done: boolean }>;
+  schedule_text: string;
+  pic_name: string;
+  division_id: string | null;
+  resource_needs: string;
+  beneficiary_target: string;
+  status:
+    | "draft"
+    | "pending_approval"
+    | "approved"
+    | "ready"
+    | "in_progress"
+    | "completed"
+    | "postponed";
+  progress_percent: number;
+  allow_comments: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ChatGroup {
+  id: string;
+  name: string;
+  description: string;
+  group_type: "umum" | "koordinasi" | "pendidikan" | "divisi" | "khusus";
+  created_at: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  group_id: string | null;
+  conversation_id: string | null;
+  sender_id: string;
+  sender_name: string;
+  content: string;
+  attachment_url: string | null;
+  attachment_name: string | null;
+  attachment_type: string | null;
+  reply_to_id: string | null;
+  forwarded_from: string | null;
+  is_deleted: boolean;
+  read_by: string[];
+  created_at: string;
+}
+
+export interface ContributionHistory {
+  id: string;
+  user_id: string;
+  program_id: string | null;
+  activity_name: string;
+  activity_date: string;
+  role_position: string;
+  attendance: string;
+  service_hours: number;
+  documentation_url: string | null;
+  evaluation: string;
+  created_at: string;
+}
+
+export interface Certificate {
+  id: string;
+  user_id: string;
+  certificate_code: string;
+  title: string;
+  recipient_name: string;
+  volunteer_code: string | null;
+  service_hours: number;
+  issued_at: string;
+  issued_by: string;
+}
+
+export interface AnnouncementItem {
+  id: string;
+  title: string;
+  content: string;
+  target_role: "all" | "pengurus" | "kontributor" | "relawan";
+  is_pinned: boolean;
+  author_name: string;
+  created_at: string;
+}
+
+export interface NotificationItem {
+  id: string;
+  user_id: string | null;
+  title: string;
+  message: string;
+  notif_type: string;
+  link_url: string | null;
+  is_read: boolean;
+  created_at: string;
+}
